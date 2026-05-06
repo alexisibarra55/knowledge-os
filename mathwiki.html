@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math·Lab · Wiki de Matemáticas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
+:root{
+  --bg:#070b14;--bg2:#0f1628;--bg3:#172035;--bg4:#1f2a4a;
+  --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.20);
+  --text:#f0f4ff;--text2:#a0aac4;--text3:#525d80;
+  --primary:#5b9fff;--secondary:#38e8ff;--accent:#a374ff;--highlight:#ff80cc;
+  --green:#5fef8e;--amber:#ffc93a;--orange:#ff9f52;--teal:#40f0d8;--red:#ff5252;
+  --mono:'DM Mono',monospace;--serif:'Playfair Display',serif;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh;overflow-x:hidden;}
+#starfield,#geobg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 20% 30%,rgba(95,239,142,0.07),transparent 55%),
+             radial-gradient(circle at 80% 70%,rgba(91,159,255,0.07),transparent 55%),
+             radial-gradient(circle at 55% 10%,rgba(255,201,58,0.05),transparent 45%);}
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
+.sidebar{border-right:1px solid var(--border);background:rgba(10,14,28,0.88);backdrop-filter:blur(14px);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.sidebar::-webkit-scrollbar{width:2px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.logo{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.logo-name{font-family:var(--serif);font-size:21px;font-weight:400;letter-spacing:-.2px;background:linear-gradient(135deg,var(--green),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-top:3px;}
+.search-wrap{padding:14px 16px;border-bottom:1px solid var(--border);}
+.search-box{width:100%;background:rgba(15,22,40,0.9);border:1px solid var(--border2);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:all .25s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23525d80' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center;}
+.search-box:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(95,239,142,0.12);}
+.search-box::placeholder{color:var(--text3);}
+.nav-section{padding:6px 0;}
+.nav-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:10px 22px 4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 22px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .25s ease-out;border-left:2px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(95,239,142,0.05);}
+.nav-item.active{color:var(--green);border-left-color:var(--green);background:rgba(95,239,142,0.08);}
+.nav-icon{font-size:13px;width:18px;text-align:center;flex-shrink:0;}
+.progress-wrap{padding:14px 22px;border-top:1px solid var(--border);margin-top:auto;}
+.prog-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;display:flex;justify-content:space-between;}
+.prog-bar{height:2px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s ease;background:linear-gradient(90deg,var(--green),var(--primary));}
+.main{padding:52px 64px 80px;max-width:820px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.home,.article,.topic-list-view,.search-results{animation:fadeUp .35s ease;}
+.home-eyebrow{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.home-title{font-family:var(--serif);font-size:50px;font-weight:400;line-height:1.1;letter-spacing:-.5px;margin-bottom:14px;}
+.home-title em{font-style:italic;background:linear-gradient(135deg,var(--green),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.home-desc{font-size:16px;color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:36px;}
+.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px;}
+.module-card{background:rgba(10,14,28,0.75);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:18px 20px;cursor:pointer;transition:all .25s ease-out;position:relative;overflow:hidden;}
+.module-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,0.02));pointer-events:none;}
+.module-card[data-mod="algebra"]:hover{border-color:rgba(95,239,142,0.4);box-shadow:0 4px 24px rgba(95,239,142,0.1);transform:translateY(-3px);}
+.module-card[data-mod="calculo"]:hover{border-color:rgba(91,159,255,0.4);box-shadow:0 4px 24px rgba(91,159,255,0.12);transform:translateY(-3px);}
+.module-card[data-mod="probabilidad"]:hover{border-color:rgba(255,201,58,0.4);box-shadow:0 4px 24px rgba(255,201,58,0.1);transform:translateY(-3px);}
+.module-card[data-mod="algebra-lineal"]:hover{border-color:rgba(163,116,255,0.4);box-shadow:0 4px 24px rgba(163,116,255,0.12);transform:translateY(-3px);}
+.module-card[data-mod="discreta"]:hover{border-color:rgba(56,232,255,0.4);box-shadow:0 4px 24px rgba(56,232,255,0.1);transform:translateY(-3px);}
+.module-card[data-mod="logica"]:hover{border-color:rgba(255,128,204,0.4);box-shadow:0 4px 24px rgba(255,128,204,0.1);transform:translateY(-3px);}
+.module-card[data-mod="estadistica"]:hover{border-color:rgba(255,159,82,0.4);box-shadow:0 4px 24px rgba(255,159,82,0.1);transform:translateY(-3px);}
+.module-card:hover .mc-arrow{opacity:1;transform:translateX(0);}
+.mc-emoji{font-size:26px;margin-bottom:10px;}
+.mc-title{font-size:14px;font-weight:500;margin-bottom:4px;}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.mc-count{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:8px;}
+.mc-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%) translateX(4px);opacity:0;transition:all .25s ease-out;color:var(--green);font-size:16px;}
+.art-breadcrumb{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.art-breadcrumb span{cursor:pointer;transition:color .2s;}
+.art-breadcrumb span:hover{color:var(--green);}
+.art-breadcrumb .sep{color:var(--text3);}
+.art-eyebrow{font-size:10px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;background:linear-gradient(135deg,var(--green),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-title{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.3px;margin-bottom:8px;}
+.art-subtitle{font-size:17px;color:var(--text2);font-style:italic;font-family:var(--serif);margin-bottom:28px;line-height:1.5;}
+.art-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.art-tag{font-size:11px;font-family:var(--mono);padding:4px 10px;border-radius:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.art-tag.green{background:rgba(95,239,142,0.1);color:var(--green);border-color:rgba(95,239,142,0.25);}
+.art-tag.primary{background:rgba(91,159,255,0.1);color:var(--primary);border-color:rgba(91,159,255,0.25);}
+.art-tag.amber{background:rgba(255,201,58,0.1);color:var(--amber);border-color:rgba(255,201,58,0.25);}
+.art-tag.accent{background:rgba(163,116,255,0.1);color:var(--accent);border-color:rgba(163,116,255,0.25);}
+.art-tag.secondary{background:rgba(56,232,255,0.08);color:var(--secondary);border-color:rgba(56,232,255,0.2);}
+.art-tag.highlight{background:rgba(255,128,204,0.08);color:var(--highlight);border-color:rgba(255,128,204,0.2);}
+.art-tag.orange{background:rgba(255,159,82,0.08);color:var(--orange);border-color:rgba(255,159,82,0.2);}
+.art-body{color:var(--text);line-height:1.85;}
+.art-body h3{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin:32px 0 12px;}
+.art-body h4{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);margin:24px 0 8px;background:linear-gradient(135deg,var(--green),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-body p{margin-bottom:16px;color:var(--text2);}
+.art-body p strong{color:var(--text);font-weight:500;}
+.art-body ul,.art-body ol{margin:0 0 16px 20px;color:var(--text2);}
+.art-body li{margin-bottom:7px;}
+.art-body code{font-family:var(--mono);font-size:13px;background:rgba(95,239,142,0.09);color:var(--green);padding:2px 7px;border-radius:4px;border:1px solid rgba(95,239,142,0.18);}
+.callout{border-left:2px solid var(--green);background:rgba(95,239,142,0.07);border-radius:0 10px 10px 0;padding:16px 20px;margin:24px 0;font-size:14px;color:var(--text2);}
+.callout strong{color:var(--green);display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);}
+.callout.primary{border-left-color:var(--primary);background:rgba(91,159,255,0.08);}
+.callout.primary strong{color:var(--primary);}
+.callout.accent{border-left-color:var(--accent);background:rgba(163,116,255,0.08);}
+.callout.accent strong{color:var(--accent);}
+.callout.amber{border-left-color:var(--amber);background:rgba(255,201,58,0.07);}
+.callout.amber strong{color:var(--amber);}
+.callout.secondary{border-left-color:var(--secondary);background:rgba(56,232,255,0.07);}
+.callout.secondary strong{color:var(--secondary);}
+.callout.highlight{border-left-color:var(--highlight);background:rgba(255,128,204,0.07);}
+.callout.highlight strong{color:var(--highlight);}
+.callout.orange{border-left-color:var(--orange);background:rgba(255,159,82,0.07);}
+.callout.orange strong{color:var(--orange);}
+.data-table{width:100%;border-collapse:collapse;margin:20px 0 24px;font-size:13px;}
+.data-table th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border2);}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);}
+.data-table td:first-child{color:var(--text);font-weight:500;}
+.data-table tr:hover td{background:rgba(95,239,142,0.03);}
+.formula-box{background:rgba(10,14,28,0.95);border:1px solid rgba(95,239,142,0.22);border-radius:10px;padding:16px 20px;margin:20px 0;font-family:var(--mono);font-size:13px;color:var(--green);line-height:1.9;white-space:pre-wrap;box-shadow:0 0 20px rgba(95,239,142,0.04) inset;}
+.analogy{background:rgba(10,14,28,0.80);backdrop-filter:blur(8px);border:1px solid rgba(163,116,255,0.22);border-radius:14px;padding:20px 24px;margin:24px 0;}
+.analogy-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.analogy-text{font-size:15px;color:var(--text);font-style:italic;font-family:var(--serif);}
+.fact-box{background:rgba(95,239,142,0.04);border:1px solid rgba(95,239,142,0.18);border-radius:14px;padding:20px 24px;margin:16px 0;position:relative;overflow:hidden;}
+.fact-box::before{content:'∞';position:absolute;top:10px;right:18px;font-size:28px;color:var(--green);opacity:.15;font-family:var(--serif);}
+.fact-num{font-family:var(--mono);font-size:10px;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.fact-text{font-size:14px;color:var(--text2);line-height:1.65;}
+.art-nav{display:flex;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--border);}
+.art-nav-btn{font-size:13px;color:var(--text2);cursor:pointer;padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;transition:all .25s ease-out;font-family:var(--sans);}
+.art-nav-btn:hover{color:var(--green);border-color:rgba(95,239,142,0.35);box-shadow:0 0 12px rgba(95,239,142,0.08);}
+.art-nav-btn.right{text-align:right;}
+.tl-header{margin-bottom:32px;}
+.tl-title{font-family:var(--serif);font-size:36px;font-weight:400;margin-bottom:8px;}
+.tl-desc{font-size:15px;color:var(--text2);}
+.topic-rows{display:flex;flex-direction:column;gap:8px;}
+.topic-row{display:flex;align-items:flex-start;gap:16px;background:rgba(10,14,28,0.70);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px;padding:18px 22px;cursor:pointer;transition:all .25s ease-out;}
+.topic-row:hover{border-color:rgba(95,239,142,0.3);box-shadow:0 4px 20px rgba(95,239,142,0.06);transform:translateX(4px);}
+.topic-row:hover .tr-arrow{color:var(--green);}
+.tr-emoji{font-size:22px;flex-shrink:0;margin-top:2px;}
+.tr-body{flex:1;}
+.tr-title{font-size:15px;font-weight:500;margin-bottom:4px;}
+.tr-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tr-arrow{color:var(--text3);font-size:18px;margin-top:2px;transition:all .25s ease-out;}
+.read-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:4px;background:rgba(95,239,142,0.1);color:var(--green);margin-left:auto;flex-shrink:0;}
+.sr-title{font-family:var(--serif);font-size:28px;font-weight:400;margin-bottom:4px;}
+.sr-sub{font-size:13px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{position:fixed;top:0;left:0;width:80vw;max-width:300px;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s ease;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .mobile-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,14,28,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:98;backdrop-filter:blur(12px);}
+  .mobile-logo{font-family:var(--serif);font-size:16px;font-weight:400;background:linear-gradient(135deg,var(--primary,#5b9fff),var(--accent,#a374ff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .mobile-actions{display:flex;align-items:center;gap:8px;}
+  .mobile-menu-btn,.theme-toggle-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:16px;color:var(--text);transition:all .2s;}
+  .mobile-menu-btn:hover,.theme-toggle-btn:hover{background:rgba(255,255,255,0.14);}
+  .main{padding:24px 18px 60px;max-width:100%;}
+  .home-title{font-size:34px;}
+  .art-title{font-size:28px;}
+  .art-subtitle{font-size:14px;}
+  .module-grid{grid-template-columns:1fr;}
+  .data-table{font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .formula-box{font-size:11px;padding:12px 14px;overflow-x:auto;}
+  .art-nav{flex-direction:column;gap:10px;}
+  .art-nav-btn{width:100%;text-align:center !important;}
+  .home-stats{flex-direction:column;gap:16px;align-items:center;}
+}
+@media(min-width:769px){
+  .mobile-header{display:none;}
+  .sidebar-overlay{display:none !important;}
+  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
+  .desktop-theme-btn{display:flex;}
+}
+
+/* ── THEME TOGGLE ── */
+.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
+
+/* ── DAY MODE (warm) ── */
+[data-theme="day"]{
+  --bg:#fdf6ed;--bg2:#f5ede0;--bg3:#ede0ce;--bg4:#ddd0bc;
+  --border:rgba(100,70,40,0.12);--border2:rgba(100,70,40,0.22);
+  --text:#2d1f0e;--text2:#6b4f35;--text3:#a8856a;
+  --primary:#1a6bbf;--secondary:#0f7a8c;--accent:#6b35bf;--highlight:#b52e7a;
+  --green:#1a7a3c;--amber:#b87800;--orange:#c4540a;--teal:#0d7a6b;--red:#c0251a;
+}
+[data-theme="day"] body{background:var(--bg);}
+[data-theme="day"] .sidebar{background:rgba(253,246,237,0.95);}
+[data-theme="day"] .formula-box{background:rgba(237,224,206,0.9);color:var(--secondary);border-color:rgba(0,122,140,0.3);}
+[data-theme="day"] .module-card,[data-theme="day"] .topic-row,[data-theme="day"] .wiki-card{background:rgba(245,237,224,0.9);}
+[data-theme="day"] .dash-card,[data-theme="day"] .analogy,[data-theme="day"] .fact-box,[data-theme="day"] .callout{filter:none;}
+[data-theme="day"] #starfield,[data-theme="day"] #geobg,[data-theme="day"] .nebula{opacity:0.15;}
+[data-theme="day"] .art-body p,[data-theme="day"] .art-body li{color:var(--text2);}
+[data-theme="day"] .data-table td{color:var(--text2);}
+[data-theme="day"] .data-table td:first-child{color:var(--text);}
+[data-theme="day"] .nav-item{color:var(--text2);}
+[data-theme="day"] .art-tag{background:rgba(100,70,40,0.08);color:var(--text2);border-color:var(--border);}
+[data-theme="day"] .model-card,[data-theme="day"] .dash-card{background:rgba(237,224,206,0.85);}
+[data-theme="day"] .pc-ctx{background:var(--bg3);color:var(--text2);}
+[data-theme="day"] .pron-card,[data-theme="day"] .dialog,[data-theme="day"] .template-box,[data-theme="day"] .nn-visual{background:var(--bg2);border-color:var(--border);}
+
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="geobg"></canvas>
+<div class="nebula"></div>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo"><div class="logo-name">Math·Lab</div><div class="logo-sub">Matemáticas · Wiki Pro</div></div>
+    <div class="search-wrap"><input class="search-box" type="text" placeholder="Buscar concepto, teorema..." id="searchInput" oninput="handleSearch(this.value)"></div>
+    <div class="nav-section" id="sideNav"></div>
+    <div class="progress-wrap"><div class="prog-label"><span>Progreso</span><span id="progText">0 / 0</span></div><div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div></div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+(function(){const c=document.getElementById('starfield'),ctx=c.getContext('2d');let st=[];function resize(){c.width=innerWidth;c.height=innerHeight;st=[];for(let i=0;i<200;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+.15,p:Math.random(),sp:Math.random()*.003+.001});}function draw(){ctx.clearRect(0,0,c.width,c.height);st.forEach(s=>{s.p+=s.sp;if(s.p>1)s.p=0;const a=Math.sin(s.p*Math.PI)*.6+.08;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}addEventListener('resize',resize);resize();draw();})();
+(function(){const c=document.getElementById('geobg'),ctx=c.getContext('2d');let W,H,t=0;const P=['rgba(95,239,142,','rgba(91,159,255,','rgba(255,201,58,','rgba(163,116,255,','rgba(56,232,255,'];const shapes=[{type:'cube',xp:.08,yp:.14,sz:52,rx:0,ry:0,rz:0,sx:.003,sy:.004,sz2:.002,ci:0,ba:.11},{type:'ring',xp:.88,yp:.10,sz:58,rx:.5,ry:.2,rz:0,sx:.002,sy:.003,sz2:.004,ci:1,ba:.10},{type:'cube',xp:.80,yp:.80,sz:46,rx:.3,ry:.7,rz:.1,sx:.002,sy:.003,sz2:.003,ci:2,ba:.09},{type:'octa',xp:.12,yp:.82,sz:50,rx:.1,ry:.2,rz:.3,sx:.004,sy:.002,sz2:.004,ci:3,ba:.09},{type:'tetra',xp:.94,yp:.50,sz:38,rx:.2,ry:.1,rz:0,sx:.002,sy:.003,sz2:.003,ci:4,ba:.08},{type:'ring',xp:.44,yp:.04,sz:44,rx:.8,ry:.4,rz:.2,sx:.003,sy:.005,sz2:.003,ci:0,ba:.09},{type:'octa',xp:.03,yp:.48,sz:42,rx:.6,ry:.3,rz:.5,sx:.005,sy:.002,sz2:.003,ci:1,ba:.08},{type:'tetra',xp:.34,yp:.94,sz:46,rx:.1,ry:.5,rz:.2,sx:.003,sy:.004,sz2:.002,ci:2,ba:.08}];function resize(){c.width=innerWidth;c.height=innerHeight;W=c.width;H=c.height;}addEventListener('resize',resize);resize();function proj(pts,rx,ry,rz,cx,cy){return pts.map(([x,y,z])=>{let y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);let x2=x*Math.cos(ry)+z1*Math.sin(ry),z2=-x*Math.sin(ry)+z1*Math.cos(ry);let x3=x2*Math.cos(rz)-y1*Math.sin(rz),y3=x2*Math.sin(rz)+y1*Math.cos(rz);const fov=300,dz=fov+z2;return[cx+x3*(fov/dz),cy+y3*(fov/dz),z2];});}function cubePts(s){const h=s/2;return[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];}const cE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];function tetraPts(s){const r=s*.7;return[[0,-r,0],[r*.816,r*.333,0],[-r*.816,r*.333,0],[0,r*.333,-r*.816]];}const tE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];function octaPts(s){const r=s*.6;return[[0,-r,0],[0,r,0],[r,0,0],[-r,0,0],[0,0,r],[0,0,-r]];}const oE=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];function drawShape(sh){const cx=sh.xp*W,cy=sh.yp*H,col=P[sh.ci];sh.rx+=sh.sx;sh.ry+=sh.sy;sh.rz+=sh.sz2;ctx.save();ctx.lineWidth=1;if(sh.type==='cube'){const pts=proj(cubePts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);cE.forEach(([a,b])=>{const al=sh.ba*(0.4+0.6*Math.max(0,(pts[a][2]+pts[b][2])/2/sh.sz));ctx.strokeStyle=col+al+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}else if(sh.type==='tetra'){const pts=proj(tetraPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);tE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}else if(sh.type==='octa'){const pts=proj(octaPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);oE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}else if(sh.type==='ring'){const ry2=sh.sz*Math.abs(Math.cos(sh.rx+t));ctx.save();ctx.translate(cx,cy);ctx.rotate(sh.rz+t*sh.sz2*10);ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.ellipse(0,0,sh.sz,Math.max(4,ry2),0,0,Math.PI*2);ctx.stroke();ctx.restore();}ctx.restore();}function frame(){ctx.clearRect(0,0,W,H);t+=0.007;shapes.forEach(drawShape);requestAnimationFrame(frame);}frame();})();
+
+const MODULES=[
+  {id:'algebra',emoji:'📐',title:'Álgebra',desc:'Ecuaciones, funciones, polinomios y sistemas lineales',topics:[
+    {id:'algebra-fund',title:'Fundamentos de Álgebra',subtitle:'Las herramientas básicas que aparecen en todo',tag:'Álgebra',difficulty:'Pro',tagColor:'green',body:`
+<h3>Potencias y logaritmos</h3>
+<p>Los logaritmos son la operación inversa de la exponenciación. Son fundamentales en análisis de algoritmos (complejidad) y teoría de la información.</p>
+<div class="formula-box">Potencias:
+  aⁿ × aᵐ = aⁿ⁺ᵐ
+  (aⁿ)ᵐ = aⁿˣᵐ
+  a⁰ = 1   a⁻ⁿ = 1/aⁿ
+
+Logaritmos: log_b(x) = y ↔ bʸ = x
+  Bases más usadas:
+  log₁₀ (log común)
+  ln = log_e (logaritmo natural, e ≈ 2.718)
+  log₂ (logaritmo binario — fundamental en IT)
+
+Propiedades:
+  log(a×b) = log(a) + log(b)
+  log(a/b) = log(a) - log(b)
+  log(aⁿ) = n × log(a)
+  Cambio de base: log_b(x) = ln(x)/ln(b)</div>
+<div class="callout green"><strong>log₂ en IT — la escala del software</strong>Si tenés n bits, podés representar 2ⁿ valores distintos. Inversamente, para representar N valores necesitás log₂(N) bits. 8 bits → 256 valores. 32 bits → 4 mil millones. La complejidad O(log n) de la búsqueda binaria usa log₂ — cada comparación descarta la mitad de los elementos.</div>
+<h3>Ecuaciones y sistemas</h3>
+<div class="formula-box">Sistema de ecuaciones lineales:
+  ax + by = c
+  dx + ey = f
+
+Método de sustitución, eliminación o matricial (Ax = b → x = A⁻¹b)
+
+Fórmula cuadrática (ax² + bx + c = 0):
+  x = (-b ± √(b²-4ac)) / 2a
+  Discriminante Δ = b²-4ac:
+    Δ > 0: dos raíces reales distintas
+    Δ = 0: una raíz doble
+    Δ < 0: dos raíces complejas conjugadas</div>
+<h3>Funciones</h3>
+<p>Una función f: A → B asigna a cada elemento de A exactamente un elemento de B. Las propiedades más importantes:</p>
+<table class="data-table">
+<tr><th>Función</th><th>Forma</th><th>Comportamiento</th><th>Aplicación IT/IA</th></tr>
+<tr><td>Lineal</td><td>f(x) = mx + b</td><td>Recta, crecimiento constante</td><td>Regresión lineal, normalización</td></tr>
+<tr><td>Exponencial</td><td>f(x) = aˣ</td><td>Crecimiento/decrecimiento rápido</td><td>Softmax, crecimiento de datos</td></tr>
+<tr><td>Logarítmica</td><td>f(x) = log(x)</td><td>Crece cada vez más lento</td><td>Cross-entropy loss, complejidad</td></tr>
+<tr><td>Sigmoide</td><td>f(x) = 1/(1+e⁻ˣ)</td><td>S-curve, mapea ℝ → (0,1)</td><td>Activación neuronal, clasificación binaria</td></tr>
+<tr><td>ReLU</td><td>f(x) = max(0,x)</td><td>0 para x≤0, lineal para x>0</td><td>Activación más usada en deep learning</td></tr>
+</table>`
+    },
+  ]},
+  {id:'calculo',emoji:'∫',title:'Cálculo',desc:'Derivadas, integrales, límites y su rol en el aprendizaje automático',topics:[
+    {id:'derivadas',title:'Derivadas y Gradientes',subtitle:'El corazón matemático del aprendizaje automático',tag:'Cálculo',difficulty:'Pro',tagColor:'primary',body:`
+<h3>La derivada — tasa de cambio instantánea</h3>
+<p>La derivada f'(x) mide cuánto cambia f(x) cuando x cambia un infinitesimal. Geométricamente: la pendiente de la tangente a la curva en ese punto.</p>
+<div class="formula-box">Definición formal:
+  f'(x) = lim(h→0) [f(x+h) - f(x)] / h
+
+Reglas básicas:
+  d/dx[xⁿ] = n×xⁿ⁻¹          (potencia)
+  d/dx[eˣ] = eˣ               (exponencial natural — su propia derivada)
+  d/dx[ln(x)] = 1/x           (logaritmo)
+  d/dx[sin(x)] = cos(x)
+  d/dx[f(g(x))] = f'(g(x))×g'(x)  (regla de la cadena)
+
+Derivadas de funciones de activación:
+  sigmoid'(x) = sigmoid(x) × (1 - sigmoid(x))
+  ReLU'(x) = 0 si x<0, 1 si x>0 (no existe en x=0)</div>
+<h3>La regla de la cadena — el alma de backpropagation</h3>
+<p>Si la salida de una red neuronal depende de capas de funciones compuestas, el gradiente del error respecto a cada parámetro se calcula aplicando la regla de la cadena repetidamente. Esto es exactamente lo que hace el algoritmo de backpropagation.</p>
+<div class="formula-box">Para una red de 3 capas L = f(g(h(x))):
+  dL/dx = dL/df × df/dg × dg/dh × dh/dx
+
+En código (conceptualmente):
+  gradient_L_wrt_x = grad_L_f * grad_f_g * grad_g_h * grad_h_x
+
+PyTorch y TensorFlow hacen este cálculo automáticamente
+con diferenciación automática (autograd).</div>
+<h3>Gradiente — la derivada multivariable</h3>
+<p>Cuando la función tiene múltiples variables (como los millones de parámetros de una red neuronal), el gradiente es el vector de derivadas parciales — apunta en la dirección de mayor aumento de la función.</p>
+<div class="formula-box">Gradiente de f(x₁, x₂, ..., xₙ):
+  ∇f = [∂f/∂x₁, ∂f/∂x₂, ..., ∂f/∂xₙ]
+
+Gradiente descendente (actualización de pesos):
+  θ_nuevo = θ_actual - α × ∇L(θ)
+  α: learning rate (tamaño del paso)
+  ∇L: gradiente de la función de pérdida respecto a los parámetros
+
+El gradiente apunta hacia donde L crece más rápido.
+Restarlo hace que L decrezca → el modelo aprende.</div>
+<div class="callout primary"><strong>Por qué el gradiente descendente funciona</strong>No es que encontremos el mínimo global — encontramos un mínimo local (o un punto de silla). En redes neuronales muy grandes, hay tantos mínimos locales que casi todos tienen pérdida similar, por lo que el algoritmo funciona en la práctica aunque no sea matemáticamente perfecto.</div>
+<h3>Integrales — acumulación y área</h3>
+<div class="formula-box">La integral es la operación inversa de la derivada (Teorema Fundamental del Cálculo):
+  ∫f'(x)dx = f(x) + C
+
+Integrales definidas = área bajo la curva:
+  ∫_a^b f(x)dx = F(b) - F(a)   donde F'(x) = f(x)
+
+Aplicaciones en probabilidad:
+  ∫_{-∞}^{+∞} p(x)dx = 1   (la distribución de probabilidad integra 1)
+  E[X] = ∫x × p(x)dx       (valor esperado como integral)</div>`
+    },
+  ]},
+  {id:'probabilidad',emoji:'🎲',title:'Probabilidad',desc:'Eventos, distribuciones, Bayes y teoría de la información',topics:[
+    {id:'prob-fund',title:'Fundamentos de Probabilidad',subtitle:'El lenguaje de la incertidumbre — base de toda IA',tag:'Probabilidad',difficulty:'Pro',tagColor:'amber',body:`
+<h3>Conceptos básicos</h3>
+<div class="formula-box">Espacio muestral Ω: conjunto de todos los resultados posibles
+Evento A: subconjunto de Ω
+Probabilidad: P(A) ∈ [0,1], P(Ω) = 1
+
+Reglas básicas:
+  P(Aᶜ) = 1 - P(A)            (complemento)
+  P(A∪B) = P(A)+P(B)-P(A∩B)  (unión)
+  P(A∩B) = P(A)×P(B)          (solo si A y B son independientes)</div>
+<h3>Probabilidad condicional y Teorema de Bayes</h3>
+<div class="formula-box">Probabilidad condicional:
+  P(A|B) = P(A∩B) / P(B)
+  "Probabilidad de A dado que B ocurrió"
+
+Teorema de Bayes:
+  P(A|B) = P(B|A) × P(A) / P(B)
+
+Terminología bayesiana:
+  P(A)     = Prior     (creencia antes de ver evidencia)
+  P(A|B)   = Posterior (creencia actualizada con evidencia B)
+  P(B|A)   = Likelihood (qué tan probable es B si A es verdad)
+  P(B)     = Evidencia  (factor de normalización)</div>
+<div class="fact-box"><div class="fact-num">El filtro de spam — Bayes en acción</div><div class="fact-text">El filtro de spam de Gmail usa una variante del Teorema de Bayes. P(spam | contiene "gratis") = P("gratis" | spam) × P(spam) / P("gratis"). Con millones de emails clasificados, el modelo aprende P("gratis"|spam) y P("gratis"|no spam). Cada palabra nueva actualiza la probabilidad posterior de que el email sea spam. Es el algoritmo Naive Bayes — "naive" porque asume que las palabras son independientes entre sí (lo cual no es cierto, pero funciona sorprendentemente bien).</div></div>
+<h3>Distribuciones de probabilidad</h3>
+<table class="data-table">
+<tr><th>Distribución</th><th>Describe</th><th>Parámetros</th><th>Aplicación</th></tr>
+<tr><td>Bernoulli</td><td>Un experimento binario</td><td>p (prob. éxito)</td><td>Clasificación binaria</td></tr>
+<tr><td>Binomial</td><td>n experimentos Bernoulli</td><td>n, p</td><td>Tests A/B, defectos en manufactura</td></tr>
+<tr><td>Normal (Gaussiana)</td><td>Suma de muchas variables aleatorias</td><td>μ, σ</td><td>Distribución de errores, inicialización de pesos NN</td></tr>
+<tr><td>Poisson</td><td>Eventos raros en intervalo de tiempo</td><td>λ (tasa)</td><td>Requests por segundo, bugs por KLOC</td></tr>
+<tr><td>Uniforme</td><td>Todo igualmente probable</td><td>a, b</td><td>Muestreo aleatorio, inicialización</td></tr>
+<tr><td>Exponencial</td><td>Tiempo entre eventos Poisson</td><td>λ</td><td>Tiempo entre fallos (MTBF)</td></tr>
+</table>
+<h3>Entropía e Información</h3>
+<div class="formula-box">Entropía de Shannon (incertidumbre de una distribución):
+  H(X) = -Σ P(xᵢ) × log₂(P(xᵢ))   [bits]
+
+  Ejemplo: moneda justa → H = -(0.5×log₂0.5 + 0.5×log₂0.5) = 1 bit
+  Máxima entropía: distribución uniforme
+  Mínima entropía: certeza total (H=0)
+
+Cross-entropy loss (función de pérdida en clasificación):
+  L = -Σ y_true × log(y_pred)
+
+  Minimizar cross-entropy = maximizar la log-likelihood del modelo
+  = hacer que las predicciones se parezcan a la distribución real</div>`
+    },
+  ]},
+  {id:'algebra-lineal',emoji:'🔢',title:'Álgebra Lineal',desc:'Vectores, matrices, transformaciones y la base del deep learning',topics:[
+    {id:'vectores-matrices',title:'Vectores y Matrices',subtitle:'La estructura matemática de los datos y los modelos',tag:'Álgebra Lineal',difficulty:'Pro',tagColor:'accent',body:`
+<h3>Vectores — dirección y magnitud</h3>
+<div class="formula-box">Vector en ℝⁿ: v = [v₁, v₂, ..., vₙ]
+
+Operaciones:
+  Suma: u + v = [u₁+v₁, ..., uₙ+vₙ]
+  Escalar: α×v = [αv₁, ..., αvₙ]
+  Producto punto: u·v = Σ uᵢvᵢ = |u||v|cos(θ)
+  Norma: |v| = √(v₁² + v₂² + ... + vₙ²)   (distancia al origen)
+
+Normalización (vector unitario): v̂ = v / |v|
+
+Similaridad coseno (fundamental en NLP/embeddings):
+  cos(θ) = u·v / (|u|×|v|)   ∈ [-1, 1]
+  1  = idénticos, 0 = perpendiculares, -1 = opuestos</div>
+<div class="callout accent"><strong>Los embeddings son vectores</strong>Las palabras, imágenes y documentos en IA se representan como vectores en espacios de alta dimensión (768, 1536, 3072 dimensiones). La similitud coseno mide qué tan "relacionados" están dos conceptos. "rey" - "hombre" + "mujer" ≈ "reina" en el espacio de embeddings — operaciones aritméticas sobre significado.</div>
+<h3>Matrices — transformaciones lineales</h3>
+<div class="formula-box">Matriz A de m×n: m filas, n columnas
+
+Multiplicación matricial (C = A×B):
+  Cᵢⱼ = Σₖ Aᵢₖ × Bₖⱼ
+  Requiere que A sea m×k y B sea k×n → C es m×n
+
+Propiedades clave:
+  Asociativa: (AB)C = A(BC)
+  NO conmutativa: AB ≠ BA (en general)
+  Transpuesta: (Aᵀ)ᵢⱼ = Aⱼᵢ
+  (AB)ᵀ = BᵀAᵀ
+
+Matriz identidad I: AI = IA = A
+Matriz inversa A⁻¹: AA⁻¹ = I  (solo existe si det(A) ≠ 0)</div>
+<h3>Valores y vectores propios (Eigenvalues/Eigenvectors)</h3>
+<div class="formula-box">Av = λv
+  v: eigenvector (vector propio) — no cambia dirección al multiplicar por A
+  λ: eigenvalue (valor propio) — el factor de escala
+
+Cálculo: det(A - λI) = 0 → encontrar los λ
+
+Aplicaciones:
+  PCA (Principal Component Analysis): los componentes principales son los eigenvectors
+  de la matriz de covarianza, ordenados por eigenvalues (varianza explicada)
+
+  PageRank de Google: el ranking de páginas es el eigenvector de la matriz
+  de adyacencia del grafo de la web.</div>
+<h3>Descomposición SVD</h3>
+<div class="formula-box">Singular Value Decomposition:
+  A = U × Σ × Vᵀ
+  U: vectores singulares izquierdos (ortonormales)
+  Σ: valores singulares (diagonal, no negativos, ordenados desc.)
+  V: vectores singulares derechos (ortonormales)
+
+SVD truncada = compresión de información:
+  Tomando solo los k mayores valores singulares,
+  aproximás A con rango k (la mejor aproximación posible)
+
+Aplicaciones:
+  - Sistemas de recomendación (Matrix Factorization)
+  - Compresión de imágenes
+  - Reducción de dimensionalidad
+  - LSA (Latent Semantic Analysis) en NLP</div>`
+    },
+  ]},
+  {id:'discreta',emoji:'🕸️',title:'Matemática Discreta',desc:'Grafos, combinatoria, números enteros y algoritmos',topics:[
+    {id:'grafos',title:'Teoría de Grafos',subtitle:'La matemática de las redes — redes sociales, internet y algoritmos',tag:'Discreta',difficulty:'Pro',tagColor:'secondary',body:`
+<h3>¿Qué es un grafo?</h3>
+<p>Un grafo G = (V, E) es un conjunto de vértices (nodos) V y aristas (edges) E que los conectan. Es la estructura matemática perfecta para modelar relaciones: redes sociales, internet, mapas de rutas, dependencias de software.</p>
+<table class="data-table">
+<tr><th>Tipo</th><th>Descripción</th><th>Ejemplo</th></tr>
+<tr><td>Dirigido (dígrafo)</td><td>Las aristas tienen dirección</td><td>Twitter follows, dependencias de paquetes</td></tr>
+<tr><td>No dirigido</td><td>Las aristas son bidireccionales</td><td>Facebook friends, red eléctrica</td></tr>
+<tr><td>Ponderado</td><td>Las aristas tienen peso/costo</td><td>Mapas (distancia), redes (latencia)</td></tr>
+<tr><td>Árbol</td><td>Grafo conexo sin ciclos</td><td>Árbol de decisión, sistema de archivos, DOM HTML</td></tr>
+<tr><td>DAG (Directed Acyclic Graph)</td><td>Dígrafo sin ciclos</td><td>Git commit history, pipelines de IA, blockchain</td></tr>
+</table>
+<h3>Algoritmos de grafos fundamentales</h3>
+<table class="data-table">
+<tr><th>Algoritmo</th><th>Problema que resuelve</th><th>Complejidad</th><th>Aplicación real</th></tr>
+<tr><td>BFS (Breadth-First Search)</td><td>Camino más corto en grafo no ponderado</td><td>O(V+E)</td><td>Crawlers web, redes sociales</td></tr>
+<tr><td>DFS (Depth-First Search)</td><td>Detección de ciclos, ordenamiento topológico</td><td>O(V+E)</td><td>Compiladores, dependency resolution</td></tr>
+<tr><td>Dijkstra</td><td>Camino más corto con pesos ≥ 0</td><td>O((V+E)log V)</td><td>GPS, routing de red (OSPF)</td></tr>
+<tr><td>Bellman-Ford</td><td>Camino más corto con pesos negativos</td><td>O(VE)</td><td>BGP en internet, detección de ciclos negativos</td></tr>
+<tr><td>Kruskal/Prim</td><td>Árbol de expansión mínima</td><td>O(E log E)</td><td>Diseño de redes, clustering</td></tr>
+<tr><td>Ordenamiento topológico</td><td>Ordenar nodos sin violar dependencias</td><td>O(V+E)</td><td>Build systems, task scheduling</td></tr>
+</table>
+<div class="callout secondary"><strong>PageRank — grafos en el motor de búsqueda</strong>PageRank (Larry Page, 1998) modela internet como un grafo dirigido donde cada enlace es una arista. La importancia de una página es proporcional a la suma de importancias de las páginas que la enlazan, ponderada por el número de enlaces salientes. El algoritmo itera hasta converger al eigenvector dominante de la matriz de adyacencia — álgebra lineal y teoría de grafos combinadas.</div>
+<h3>Combinatoria básica</h3>
+<div class="formula-box">Permutaciones (orden importa):
+  P(n,k) = n! / (n-k)!
+  Permutaciones de n elementos: n!
+
+Combinaciones (orden no importa):
+  C(n,k) = n! / (k! × (n-k)!)  = "n choose k"
+
+Principio multiplicativo: si A tiene m opciones y B tiene n opciones
+  independientemente → hay m×n combinaciones posibles
+
+Aplicación en testing:
+  Pairwise testing: en vez de probar todas las combinaciones de n parámetros
+  con k valores cada uno (kⁿ tests), probar todos los pares (mucho menos tests)</div>`
+    },
+  ]},
+  {id:'logica',emoji:'🔣',title:'Lógica y Conjuntos',desc:'Lógica proposicional, predicados, conjuntos y su base en programación',topics:[
+    {id:'logica-fund',title:'Lógica Proposicional y Conjuntos',subtitle:'La base formal de la programación y la IA simbólica',tag:'Lógica',difficulty:'Pro',tagColor:'highlight',body:`
+<h3>Lógica proposicional</h3>
+<div class="formula-box">Operadores lógicos básicos:
+  ¬p   (NOT)     negación
+  p ∧ q (AND)    conjunción — verdadero solo si ambos son verdaderos
+  p ∨ q (OR)     disyunción — verdadero si al menos uno es verdadero
+  p ⊕ q (XOR)    exclusivo — verdadero si exactamente uno es verdadero
+  p → q (IF)     implicación — falso solo si p=T y q=F
+  p ↔ q (IFF)    bicondicional — verdadero si tienen el mismo valor
+
+Leyes de De Morgan:
+  ¬(p ∧ q) = ¬p ∨ ¬q
+  ¬(p ∨ q) = ¬p ∧ ¬q
+
+En código: !( a && b ) === !a || !b</div>
+<h3>Conjuntos</h3>
+<div class="formula-box">Operaciones:
+  A ∪ B (unión): elementos en A O en B
+  A ∩ B (intersección): elementos en A Y en B
+  A - B (diferencia): elementos en A pero no en B
+  Aᶜ (complemento): elementos que NO están en A
+  A ⊆ B (subconjunto): todo elemento de A está en B
+  A × B (producto cartesiano): todos los pares (a,b), a∈A, b∈B
+
+Cardinalidad:
+  |A ∪ B| = |A| + |B| - |A ∩ B|   (principio de inclusión-exclusión)
+
+En bases de datos:
+  JOIN = ∩   UNION = ∪   EXCEPT = -</div>
+<h3>Lógica de predicados (de primer orden)</h3>
+<div class="formula-box">Cuantificadores:
+  ∀x P(x)  → "Para todo x, P(x) es verdadero" (universal)
+  ∃x P(x)  → "Existe al menos un x tal que P(x)" (existencial)
+
+Negaciones de cuantificadores (De Morgan extendido):
+  ¬∀x P(x) = ∃x ¬P(x)    "No todos" = "existe alguno que no"
+  ¬∃x P(x) = ∀x ¬P(x)    "No existe ninguno" = "todos no lo son"
+
+Aplicación en bases de datos:
+  SELECT * FROM users WHERE age > 18        → ∃x (x∈users ∧ age(x) > 18)
+  Constraint: NOT EXISTS (SELECT 1 FROM orders WHERE total < 0)  → ∀o (total(o) ≥ 0)</div>
+<div class="callout highlight"><strong>Lógica en programación</strong>Los operadores lógicos de código (&&, ||, !) son exactamente los operadores de la lógica proposicional. Las leyes de De Morgan son optimizaciones reales: !(a && b) puede reescribirse !a || !b, lo que a veces permite evaluar solo el primer término (short-circuit evaluation). Los short-circuit operators (&&, ||) en JS/Python explotan esto.</div>`
+    },
+  ]},
+  {id:'estadistica',emoji:'📊',title:'Estadística',desc:'Descriptiva, inferencial, tests de hipótesis y regresión',topics:[
+    {id:'estadistica-fund',title:'Estadística para IT e IA',subtitle:'Describir datos, inferir poblaciones y validar modelos',tag:'Estadística',difficulty:'Pro',tagColor:'orange',body:`
+<h3>Estadística descriptiva</h3>
+<div class="formula-box">Medidas de tendencia central:
+  Media (μ): Σxᵢ/n  — sensible a outliers
+  Mediana: valor central cuando se ordenan los datos — robusta a outliers
+  Moda: valor más frecuente
+
+Medidas de dispersión:
+  Varianza (σ²): Σ(xᵢ - μ)² / n
+  Desviación estándar (σ): √(varianza)
+  IQR: Q3 - Q1 (rango intercuartílico — robusto)
+
+Percentiles: el percentil p es el valor bajo el que cae el p% de los datos
+  P50 = mediana
+  P95, P99: muy usados en SLAs de latencia de sistemas</div>
+<div class="callout orange"><strong>Por qué los percentiles importan más que el promedio en IT</strong>Si el tiempo de respuesta promedio de tu API es 200ms pero el P99 es 8 segundos, el 1% de tus usuarios esperan 8 segundos. Con 1 millón de requests/día, eso es 10.000 usuarios con mala experiencia. Los SLAs modernos definen: "P95 &lt; 500ms, P99 &lt; 2s" — el promedio no cuenta la historia completa.</div>
+<h3>Tests de hipótesis</h3>
+<div class="formula-box">Proceso de un test de hipótesis:
+  1. H₀ (hipótesis nula): no hay efecto / diferencia
+  2. H₁ (hipótesis alternativa): hay efecto / diferencia
+  3. Elegir nivel de significancia α (típicamente 0.05)
+  4. Calcular el estadístico de test (t, z, chi-cuadrado, etc.)
+  5. Calcular p-value: probabilidad de observar este resultado si H₀ fuera verdadera
+  6. Si p-value < α → rechazar H₀ (resultado "estadísticamente significativo")
+
+p-value = 0.03 NO significa "3% de probabilidad de que H₀ sea falsa"
+p-value = 0.03 SIGNIFICA "si H₀ fuera verdadera, solo habría 3% de probabilidad
+de observar una diferencia tan grande o mayor por azar"</div>
+<h3>Tests A/B — la aplicación más común en IT</h3>
+<table class="data-table">
+<tr><th>Paso</th><th>Descripción</th><th>Consideración</th></tr>
+<tr><td>Definir métrica</td><td>Qué medir: conversión, tiempo en página, etc.</td><td>Una métrica principal por test</td></tr>
+<tr><td>Calcular sample size</td><td>Cuántos usuarios necesitás</td><td>Depende de efecto esperado y α,β</td></tr>
+<tr><td>Randomizar</td><td>Asignar usuarios aleatoriamente a A o B</td><td>Sin sesgo de selección</td></tr>
+<tr><td>Correr el test</td><td>Recolectar datos hasta alcanzar el sample size</td><td>No detener antes por "ver resultados"</td></tr>
+<tr><td>Analizar</td><td>t-test, chi-cuadrado según la métrica</td><td>Corrección por múltiples comparaciones</td></tr>
+</table>
+<h3>Regresión lineal y correlación</h3>
+<div class="formula-box">Regresión lineal simple: ŷ = β₀ + β₁x
+  β₁ = Σ[(xᵢ-x̄)(yᵢ-ȳ)] / Σ[(xᵢ-x̄)²]    (pendiente)
+  β₀ = ȳ - β₁x̄                              (intercepto)
+
+Coeficiente de correlación de Pearson:
+  r = Σ[(xᵢ-x̄)(yᵢ-ȳ)] / (n×σₓ×σᵧ)   ∈ [-1, 1]
+  |r| ≈ 1: fuerte correlación lineal
+  r ≈ 0: sin correlación lineal (puede haber no lineal)
+
+R² (coeficiente de determinación):
+  Fracción de la varianza de y explicada por el modelo
+  R²=1: ajuste perfecto, R²=0: no mejor que predecir la media</div>`
+    },
+  ]},
+];
+
+let currentView='home',currentModule=null,currentTopic=null;
+let readTopics=new Set(JSON.parse(localStorage.getItem('mathlab_read')||'[]'));
+function saveRead(){localStorage.setItem('mathlab_read',JSON.stringify([...readTopics]));}
+function markRead(id){readTopics.add(id);saveRead();updateProgress();renderSideNav();}
+function allTopics(){return MODULES.flatMap(m=>m.topics);}
+function updateProgress(){const total=allTopics().length,done=readTopics.size;document.getElementById('progFill').style.width=(done/total*100)+'%';document.getElementById('progText').textContent=done+' / '+total;}
+function renderSideNav(){const nav=document.getElementById('sideNav');nav.innerHTML=MODULES.map(m=>`<div class="nav-label">${m.emoji} ${m.title}</div>${m.topics.map(t=>`<div class="nav-item ${currentTopic===t.id?'active':''}" onclick="showTopic('${m.id}','${t.id}')"><span class="nav-icon">${readTopics.has(t.id)?'✓':''}</span>${t.title}</div>`).join('')}`).join('');}
+function showHome(){currentView='home';currentModule=null;currentTopic=null;renderSideNav();document.getElementById('main').innerHTML=`<div class="home"><div class="home-eyebrow">Matemáticas · Fundamentos a Aplicaciones IT e IA</div><h1 class="home-title">Math·<em>Lab</em></h1><p class="home-desc">Álgebra, cálculo, probabilidad, álgebra lineal, matemática discreta, lógica y estadística — con aplicaciones directas en IA, algoritmos y análisis de datos.</p><div class="module-grid">${MODULES.map(m=>{const done=m.topics.filter(t=>readTopics.has(t.id)).length;return`<div class="module-card" data-mod="${m.id}" onclick="showModuleList('${m.id}')"><div class="mc-arrow">→</div><div class="mc-emoji">${m.emoji}</div><div class="mc-title">${m.title}</div><div class="mc-desc">${m.desc}</div><div class="mc-count">${done}/${m.topics.length} temas leídos</div></div>`;}).join('')}</div></div>`;updateProgress();}
+function showModuleList(moduleId){const m=MODULES.find(x=>x.id===moduleId);if(!m)return;currentView='module';currentModule=moduleId;currentTopic=null;renderSideNav();document.getElementById('main').innerHTML=`<div class="topic-list-view"><div class="art-breadcrumb"><span onclick="showHome()">Inicio</span><span class="sep">›</span><span>${m.emoji} ${m.title}</span></div><div class="tl-header"><div class="tl-title">${m.emoji} ${m.title}</div><div class="tl-desc">${m.desc}</div></div><div class="topic-rows">${m.topics.map(t=>`<div class="topic-row" onclick="showTopic('${m.id}','${t.id}')"><div class="tr-emoji">${readTopics.has(t.id)?'✅':'📄'}</div><div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${t.subtitle}</div></div>${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}<div class="tr-arrow">›</div></div>`).join('')}</div></div>`;}
+function showTopic(moduleId,topicId){const m=MODULES.find(x=>x.id===moduleId);const t=m?.topics.find(x=>x.id===topicId);if(!t)return;currentView='topic';currentModule=moduleId;currentTopic=topicId;markRead(topicId);renderSideNav();const allT=m.topics,idx=allT.indexOf(t);const prev=allT[idx-1],next=allT[idx+1];document.getElementById('main').innerHTML=`<div class="article"><div class="art-breadcrumb"><span onclick="showHome()">Inicio</span><span class="sep">›</span><span onclick="showModuleList('${m.id}')">${m.emoji} ${m.title}</span><span class="sep">›</span><span>${t.title}</span></div><div class="art-eyebrow">${t.tag}</div><h1 class="art-title">${t.title}</h1><p class="art-subtitle">${t.subtitle}</p><div class="art-meta"><span class="art-tag ${t.tagColor||'green'}">${t.tag}</span><span class="art-tag">${t.difficulty}</span><span class="art-tag green">✓ Leído</span></div><div class="art-body">${t.body}</div><div class="art-nav">${prev?`<button class="art-nav-btn" onclick="showTopic('${m.id}','${prev.id}')">← ${prev.title}</button>`:'<div></div>'}${next?`<button class="art-nav-btn right" onclick="showTopic('${m.id}','${next.id}')">${next.title} →</button>`:'<div></div>'}</div></div>`;window.scrollTo(0,0);}
+function handleSearch(q){q=q.trim().toLowerCase();if(!q){showHome();return;}const results=[];MODULES.forEach(m=>m.topics.forEach(t=>{if(t.title.toLowerCase().includes(q)||t.subtitle.toLowerCase().includes(q)||t.body.toLowerCase().includes(q))results.push({m,t});}));document.getElementById('main').innerHTML=`<div class="search-results"><div class="sr-title">${results.length} resultado${results.length!==1?'s':''}</div><div class="sr-sub">Búsqueda: "${q}"</div><div class="topic-rows">${results.length?results.map(({m,t})=>`<div class="topic-row" onclick="showTopic('${m.id}','${t.id}')"><div class="tr-emoji">${m.emoji}</div><div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${m.title} · ${t.subtitle}</div></div>${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}<div class="tr-arrow">›</div></div>`).join(''):'<div style="color:var(--text3);padding:40px 0;text-align:center;">Sin resultados.</div>'}</div></div>`;}
+showHome();
+
+
+// ── Mobile sidebar + theme toggle ──
+(function(){
+  const isMobile = () => window.innerWidth <= 768;
+  const saved = localStorage.getItem('kos_theme') || 'night';
+  document.documentElement.setAttribute('data-theme', saved);
+
+  // Build mobile header
+  function buildMobileHeader(){
+    if(document.querySelector('.mobile-header')) return;
+    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+    const hdr = document.createElement('div');
+    hdr.className = 'mobile-header';
+    hdr.innerHTML = `
+      <div class="mobile-logo">${logo}</div>
+      <div class="mobile-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
+          ${saved==='day'?'🌙':'☀️'}
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      </div>`;
+    document.body.prepend(hdr);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = closeSidebar;
+    document.body.appendChild(overlay);
+  }
+
+  // Desktop theme button
+  function buildDesktopBtn(){
+    if(document.querySelector('.desktop-theme-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'desktop-theme-btn';
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.onclick = toggleTheme;
+    document.body.appendChild(btn);
+  }
+
+  window.toggleSidebar = function(){
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.querySelector('.sidebar-overlay')?.classList.toggle('show');
+  };
+  window.closeSidebar = function(){
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+  };
+  window.toggleTheme = function(){
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='day' ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kos_theme', next);
+    // Update button labels
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+  };
+
+  // Auto-close sidebar on nav item click (mobile)
+  document.addEventListener('click', e => {
+    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+  });
+
+  buildMobileHeader();
+  buildDesktopBtn();
+  window.addEventListener('resize', ()=>{
+    buildMobileHeader();
+    buildDesktopBtn();
+  });
+})();
+
+</script>
+</body>
+</html>

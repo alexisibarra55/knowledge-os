@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead·Lab · Wiki de Management y Liderazgo en Consulting</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
+:root{
+  --bg:#070b14;--bg2:#0f1628;--bg3:#172035;--bg4:#1f2a4a;
+  --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.20);
+  --text:#f0f4ff;--text2:#a0aac4;--text3:#525d80;
+  --primary:#5b9fff;--secondary:#38e8ff;--accent:#a374ff;--highlight:#ff80cc;
+  --green:#5fef8e;--amber:#ffc93a;--orange:#ff9f52;--teal:#40f0d8;
+  --mono:'DM Mono',monospace;--serif:'Playfair Display',serif;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh;overflow-x:hidden;}
+#starfield,#geobg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 20% 30%,rgba(59,130,246,0.07),transparent 55%),
+             radial-gradient(circle at 80% 70%,rgba(251,191,36,0.05),transparent 55%),
+             radial-gradient(circle at 55% 10%,rgba(139,92,246,0.04),transparent 45%);}
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
+
+/* Sidebar */
+.sidebar{border-right:1px solid var(--border);background:rgba(10,14,28,0.88);backdrop-filter:blur(14px);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.sidebar::-webkit-scrollbar{width:2px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.logo{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.logo-name{font-family:var(--serif);font-size:21px;font-weight:400;letter-spacing:-.2px;background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-top:3px;}
+.search-wrap{padding:14px 16px;border-bottom:1px solid var(--border);}
+.search-box{width:100%;background:rgba(18,24,43,0.8);border:1px solid var(--border2);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:all .25s ease-out;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%233b4260' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:12px center;}
+.search-box:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,0.1);}
+.search-box::placeholder{color:var(--text3);}
+.nav-section{padding:6px 0;}
+.nav-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:10px 22px 4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 22px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .25s ease-out;border-left:2px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(251,191,36,0.05);}
+.nav-item.active{color:var(--amber);border-left-color:var(--amber);background:rgba(251,191,36,0.07);}
+.nav-icon{font-size:13px;width:18px;text-align:center;flex-shrink:0;}
+.progress-wrap{padding:14px 22px;border-top:1px solid var(--border);margin-top:auto;}
+.prog-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;display:flex;justify-content:space-between;}
+.prog-bar{height:2px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s ease;background:linear-gradient(90deg,var(--amber),var(--orange));}
+
+/* Main */
+.main{padding:52px 64px 80px;max-width:820px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.home,.article,.topic-list-view,.search-results{animation:fadeUp .35s ease;}
+
+/* Home */
+.home-eyebrow{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.home-title{font-family:var(--serif);font-size:50px;font-weight:400;line-height:1.1;letter-spacing:-.5px;margin-bottom:14px;}
+.home-title em{font-style:italic;background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.home-desc{font-size:16px;color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:36px;}
+
+/* Module grid */
+.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px;}
+.module-card{background:rgba(10,14,28,0.75);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:18px 20px;cursor:pointer;transition:all .25s ease-out;position:relative;overflow:hidden;}
+.module-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,0.02));pointer-events:none;}
+.module-card[data-mod="jerarquia"]:hover{border-color:rgba(251,191,36,0.4);box-shadow:0 4px 24px rgba(251,191,36,0.1);transform:translateY(-3px);}
+.module-card[data-mod="roles-reales"]:hover{border-color:rgba(251,146,60,0.4);box-shadow:0 4px 24px rgba(251,146,60,0.1);transform:translateY(-3px);}
+.module-card[data-mod="carrera"]:hover{border-color:rgba(74,222,128,0.4);box-shadow:0 4px 24px rgba(74,222,128,0.1);transform:translateY(-3px);}
+.module-card[data-mod="negocio"]:hover{border-color:rgba(59,130,246,0.4);box-shadow:0 4px 24px rgba(59,130,246,0.12);transform:translateY(-3px);}
+.module-card[data-mod="liderazgo"]:hover{border-color:rgba(139,92,246,0.4);box-shadow:0 4px 24px rgba(139,92,246,0.12);transform:translateY(-3px);}
+.module-card[data-mod="cultura"]:hover{border-color:rgba(45,212,191,0.4);box-shadow:0 4px 24px rgba(45,212,191,0.1);transform:translateY(-3px);}
+.module-card[data-mod="trabajar-con"]:hover{border-color:rgba(244,114,182,0.4);box-shadow:0 4px 24px rgba(244,114,182,0.1);transform:translateY(-3px);}
+.module-card[data-mod="historia"]:hover{border-color:rgba(251,191,36,0.3);box-shadow:0 4px 24px rgba(251,191,36,0.08);transform:translateY(-3px);}
+.module-card:hover .mc-arrow{opacity:1;transform:translateX(0);}
+.mc-emoji{font-size:26px;margin-bottom:10px;}
+.mc-title{font-size:14px;font-weight:500;margin-bottom:4px;}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.mc-count{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:8px;}
+.mc-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%) translateX(4px);opacity:0;transition:all .25s ease-out;color:var(--amber);font-size:16px;}
+
+/* Article */
+.art-breadcrumb{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.art-breadcrumb span{cursor:pointer;transition:color .2s;}
+.art-breadcrumb span:hover{color:var(--amber);}
+.art-breadcrumb .sep{color:var(--text3);}
+.art-eyebrow{font-size:10px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-title{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.3px;margin-bottom:8px;}
+.art-subtitle{font-size:17px;color:var(--text2);font-style:italic;font-family:var(--serif);margin-bottom:28px;line-height:1.5;}
+.art-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.art-tag{font-size:11px;font-family:var(--mono);padding:4px 10px;border-radius:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.art-tag.amber{background:rgba(251,191,36,0.08);color:var(--amber);border-color:rgba(251,191,36,0.2);}
+.art-tag.orange{background:rgba(251,146,60,0.08);color:var(--orange);border-color:rgba(251,146,60,0.2);}
+.art-tag.green{background:rgba(74,222,128,0.08);color:var(--green);border-color:rgba(74,222,128,0.2);}
+.art-tag.primary{background:rgba(59,130,246,0.1);color:var(--primary);border-color:rgba(59,130,246,0.25);}
+.art-tag.accent{background:rgba(139,92,246,0.1);color:var(--accent);border-color:rgba(139,92,246,0.25);}
+.art-tag.secondary{background:rgba(34,211,238,0.08);color:var(--secondary);border-color:rgba(34,211,238,0.2);}
+.art-tag.highlight{background:rgba(244,114,182,0.08);color:var(--highlight);border-color:rgba(244,114,182,0.2);}
+.art-tag.teal{background:rgba(45,212,191,0.08);color:var(--teal);border-color:rgba(45,212,191,0.2);}
+
+/* Body */
+.art-body{color:var(--text);line-height:1.8;}
+.art-body h3{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin:32px 0 12px;}
+.art-body h4{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);margin:24px 0 8px;background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-body p{margin-bottom:16px;color:var(--text2);}
+.art-body p strong{color:var(--text);font-weight:500;}
+.art-body ul,.art-body ol{margin:0 0 16px 20px;color:var(--text2);}
+.art-body li{margin-bottom:8px;}
+.art-body code{font-family:var(--mono);font-size:13px;background:rgba(251,191,36,0.08);color:var(--amber);padding:2px 6px;border-radius:4px;border:1px solid rgba(251,191,36,0.15);}
+
+.callout{border-left:2px solid var(--amber);background:rgba(251,191,36,0.06);border-radius:0 10px 10px 0;padding:16px 20px;margin:24px 0;font-size:14px;color:var(--text2);}
+.callout strong{color:var(--amber);display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);}
+.callout.primary{border-left-color:var(--primary);background:rgba(59,130,246,0.07);}
+.callout.primary strong{color:var(--primary);}
+.callout.accent{border-left-color:var(--accent);background:rgba(139,92,246,0.07);}
+.callout.accent strong{color:var(--accent);}
+.callout.secondary{border-left-color:var(--secondary);background:rgba(34,211,238,0.06);}
+.callout.secondary strong{color:var(--secondary);}
+.callout.green{border-left-color:var(--green);background:rgba(74,222,128,0.06);}
+.callout.green strong{color:var(--green);}
+.callout.orange{border-left-color:var(--orange);background:rgba(251,146,60,0.06);}
+.callout.orange strong{color:var(--orange);}
+.callout.highlight{border-left-color:var(--highlight);background:rgba(244,114,182,0.06);}
+.callout.highlight strong{color:var(--highlight);}
+.callout.teal{border-left-color:var(--teal);background:rgba(45,212,191,0.06);}
+.callout.teal strong{color:var(--teal);}
+
+.data-table{width:100%;border-collapse:collapse;margin:20px 0 24px;font-size:13px;}
+.data-table th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border2);}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);}
+.data-table td:first-child{color:var(--text);font-weight:500;}
+.data-table tr:hover td{background:rgba(251,191,36,0.03);}
+
+.formula-box{background:rgba(18,24,43,0.8);border:1px solid rgba(251,191,36,0.18);border-radius:10px;padding:16px 20px;margin:20px 0;font-family:var(--mono);font-size:13px;color:var(--amber);line-height:1.9;white-space:pre-wrap;}
+
+.analogy{background:rgba(11,16,32,0.7);backdrop-filter:blur(8px);border:1px solid rgba(139,92,246,0.2);border-radius:14px;padding:20px 24px;margin:24px 0;}
+.analogy-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.analogy-text{font-size:15px;color:var(--text);font-style:italic;font-family:var(--serif);}
+
+.fact-box{background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.15);border-radius:14px;padding:20px 24px;margin:16px 0;position:relative;overflow:hidden;}
+.fact-box::before{content:'◆';position:absolute;top:14px;right:18px;font-size:20px;color:var(--amber);opacity:.15;}
+.fact-num{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.fact-text{font-size:14px;color:var(--text2);line-height:1.65;}
+
+/* Hierarchy level card — el elemento visual más importante de esta wiki */
+.level-card{border-radius:14px;padding:22px 26px;margin:10px 0;border:1px solid;position:relative;overflow:hidden;transition:all .2s;}
+.level-card:hover{transform:translateX(6px);}
+.level-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;}
+.level-card .lc-rank{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.level-card .lc-title{font-family:var(--serif);font-size:22px;font-weight:400;margin-bottom:6px;}
+.level-card .lc-sub{font-size:13px;color:var(--text2);margin-bottom:14px;font-style:italic;}
+.level-card .lc-body{font-size:13px;color:var(--text2);line-height:1.65;}
+.level-card .lc-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.level-card .lc-pill{font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:20px;}
+
+/* Nivel colors */
+.lv-analyst{background:rgba(59,130,246,0.07);border-color:rgba(59,130,246,0.2);}
+.lv-analyst::before{background:var(--primary);}
+.lv-analyst .lc-rank{color:var(--primary);}
+.lv-consultant{background:rgba(34,211,238,0.06);border-color:rgba(34,211,238,0.18);}
+.lv-consultant::before{background:var(--secondary);}
+.lv-consultant .lc-rank{color:var(--secondary);}
+.lv-manager{background:rgba(74,222,128,0.06);border-color:rgba(74,222,128,0.2);}
+.lv-manager::before{background:var(--green);}
+.lv-manager .lc-rank{color:var(--green);}
+.lv-senior-manager{background:rgba(251,191,36,0.07);border-color:rgba(251,191,36,0.22);}
+.lv-senior-manager::before{background:var(--amber);}
+.lv-senior-manager .lc-rank{color:var(--amber);}
+.lv-associate-director{background:rgba(251,146,60,0.07);border-color:rgba(251,146,60,0.22);}
+.lv-associate-director::before{background:var(--orange);}
+.lv-associate-director .lc-rank{color:var(--orange);}
+.lv-director{background:rgba(139,92,246,0.08);border-color:rgba(139,92,246,0.25);}
+.lv-director::before{background:var(--accent);}
+.lv-director .lc-rank{color:var(--accent);}
+.lv-managing-director{background:rgba(244,114,182,0.08);border-color:rgba(244,114,182,0.25);}
+.lv-managing-director::before{background:var(--highlight);}
+.lv-managing-director .lc-rank{color:var(--highlight);}
+.lv-partner{background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.3);}
+.lv-partner::before{background:linear-gradient(180deg,var(--amber),var(--orange));}
+.lv-partner .lc-rank{color:var(--amber);}
+
+/* Insight box */
+.insight{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:18px 22px;margin:20px 0;}
+.insight-label{font-size:10px;font-family:var(--mono);color:var(--orange);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.insight-text{font-size:14px;color:var(--text2);line-height:1.65;}
+
+/* Nav */
+.art-nav{display:flex;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--border);}
+.art-nav-btn{font-size:13px;color:var(--text2);cursor:pointer;padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;transition:all .25s ease-out;font-family:var(--sans);}
+.art-nav-btn:hover{color:var(--amber);border-color:rgba(251,191,36,0.3);box-shadow:0 0 12px rgba(251,191,36,0.08);}
+.art-nav-btn.right{text-align:right;}
+
+/* Topic list */
+.tl-header{margin-bottom:32px;}
+.tl-title{font-family:var(--serif);font-size:36px;font-weight:400;margin-bottom:8px;}
+.tl-desc{font-size:15px;color:var(--text2);}
+.topic-rows{display:flex;flex-direction:column;gap:8px;}
+.topic-row{display:flex;align-items:flex-start;gap:16px;background:rgba(10,14,28,0.70);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px;padding:18px 22px;cursor:pointer;transition:all .25s ease-out;}
+.topic-row:hover{border-color:rgba(251,191,36,0.25);box-shadow:0 4px 20px rgba(251,191,36,0.06);transform:translateX(4px);}
+.topic-row:hover .tr-arrow{color:var(--amber);}
+.tr-emoji{font-size:22px;flex-shrink:0;margin-top:2px;}
+.tr-body{flex:1;}
+.tr-title{font-size:15px;font-weight:500;margin-bottom:4px;}
+.tr-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tr-arrow{color:var(--text3);font-size:18px;margin-top:2px;transition:all .25s ease-out;}
+.read-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:4px;background:rgba(74,222,128,0.1);color:var(--green);margin-left:auto;flex-shrink:0;}
+.sr-title{font-family:var(--serif);font-size:28px;font-weight:400;margin-bottom:4px;}
+.sr-sub{font-size:13px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{position:fixed;top:0;left:0;width:80vw;max-width:300px;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s ease;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .mobile-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,14,28,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:98;backdrop-filter:blur(12px);}
+  .mobile-logo{font-family:var(--serif);font-size:16px;font-weight:400;background:linear-gradient(135deg,var(--primary,#5b9fff),var(--accent,#a374ff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .mobile-actions{display:flex;align-items:center;gap:8px;}
+  .mobile-menu-btn,.theme-toggle-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:16px;color:var(--text);transition:all .2s;}
+  .mobile-menu-btn:hover,.theme-toggle-btn:hover{background:rgba(255,255,255,0.14);}
+  .main{padding:24px 18px 60px;max-width:100%;}
+  .home-title{font-size:34px;}
+  .art-title{font-size:28px;}
+  .art-subtitle{font-size:14px;}
+  .module-grid{grid-template-columns:1fr;}
+  .data-table{font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .formula-box{font-size:11px;padding:12px 14px;overflow-x:auto;}
+  .art-nav{flex-direction:column;gap:10px;}
+  .art-nav-btn{width:100%;text-align:center !important;}
+  .home-stats{flex-direction:column;gap:16px;align-items:center;}
+}
+@media(min-width:769px){
+  .mobile-header{display:none;}
+  .sidebar-overlay{display:none !important;}
+  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
+  .desktop-theme-btn{display:flex;}
+}
+
+/* ── THEME TOGGLE ── */
+.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
+
+/* ── DAY MODE (warm) ── */
+[data-theme="day"]{
+  --bg:#fdf6ed;--bg2:#f5ede0;--bg3:#ede0ce;--bg4:#ddd0bc;
+  --border:rgba(100,70,40,0.12);--border2:rgba(100,70,40,0.22);
+  --text:#2d1f0e;--text2:#6b4f35;--text3:#a8856a;
+  --primary:#1a6bbf;--secondary:#0f7a8c;--accent:#6b35bf;--highlight:#b52e7a;
+  --green:#1a7a3c;--amber:#b87800;--orange:#c4540a;--teal:#0d7a6b;--red:#c0251a;
+}
+[data-theme="day"] body{background:var(--bg);}
+[data-theme="day"] .sidebar{background:rgba(253,246,237,0.95);}
+[data-theme="day"] .formula-box{background:rgba(237,224,206,0.9);color:var(--secondary);border-color:rgba(0,122,140,0.3);}
+[data-theme="day"] .module-card,[data-theme="day"] .topic-row,[data-theme="day"] .wiki-card{background:rgba(245,237,224,0.9);}
+[data-theme="day"] .dash-card,[data-theme="day"] .analogy,[data-theme="day"] .fact-box,[data-theme="day"] .callout{filter:none;}
+[data-theme="day"] #starfield,[data-theme="day"] #geobg,[data-theme="day"] .nebula{opacity:0.15;}
+[data-theme="day"] .art-body p,[data-theme="day"] .art-body li{color:var(--text2);}
+[data-theme="day"] .data-table td{color:var(--text2);}
+[data-theme="day"] .data-table td:first-child{color:var(--text);}
+[data-theme="day"] .nav-item{color:var(--text2);}
+[data-theme="day"] .art-tag{background:rgba(100,70,40,0.08);color:var(--text2);border-color:var(--border);}
+[data-theme="day"] .model-card,[data-theme="day"] .dash-card{background:rgba(237,224,206,0.85);}
+[data-theme="day"] .pc-ctx{background:var(--bg3);color:var(--text2);}
+[data-theme="day"] .pron-card,[data-theme="day"] .dialog,[data-theme="day"] .template-box,[data-theme="day"] .nn-visual{background:var(--bg2);border-color:var(--border);}
+
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="geobg"></canvas>
+<div class="nebula"></div>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-name">Lead·Lab</div>
+      <div class="logo-sub">Management en Consulting · Wiki Pro</div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-box" type="text" placeholder="Buscar rol, concepto..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <div class="nav-section" id="sideNav"></div>
+    <div class="progress-wrap">
+      <div class="prog-label"><span>Progreso</span><span id="progText">0 / 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');let st=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;st=[];for(let i=0;i<180;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+.15,p:Math.random(),sp:Math.random()*.0025+.0008});}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);st.forEach(s=>{s.p+=s.sp;if(s.p>1)s.p=0;const a=Math.sin(s.p*Math.PI)*.5+.07;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}
+  addEventListener('resize',resize);resize();draw();
+})();
+
+// Geometric shapes
+(function(){
+  const c=document.getElementById('geobg'),ctx=c.getContext('2d');let W,H,t=0;
+  const P=['rgba(251,191,36,','rgba(251,146,60,','rgba(139,92,246,','rgba(59,130,246,','rgba(74,222,128,'];
+  const shapes=[
+    {type:'ring', xp:.08,yp:.14,sz:58,rx:0,  ry:0,  rz:0,  sx:.002,sy:.004,sz2:.002,ci:0,ba:.11},
+    {type:'cube', xp:.88,yp:.10,sz:46,rx:.5, ry:.2, rz:0,  sx:.003,sy:.003,sz2:.005,ci:1,ba:.10},
+    {type:'ring', xp:.80,yp:.80,sz:52,rx:.3, ry:.7, rz:.1, sx:.002,sy:.003,sz2:.003,ci:2,ba:.09},
+    {type:'octa', xp:.12,yp:.80,sz:50,rx:.1, ry:.2, rz:.3, sx:.004,sy:.002,sz2:.004,ci:0,ba:.09},
+    {type:'tetra',xp:.94,yp:.50,sz:38,rx:.2, ry:.1, rz:0,  sx:.002,sy:.003,sz2:.003,ci:3,ba:.08},
+    {type:'cube', xp:.45,yp:.04,sz:34,rx:.8, ry:.4, rz:.2, sx:.003,sy:.005,sz2:.003,ci:4,ba:.09},
+    {type:'octa', xp:.03,yp:.48,sz:42,rx:.6, ry:.3, rz:.5, sx:.005,sy:.002,sz2:.003,ci:1,ba:.08},
+    {type:'ring', xp:.33,yp:.94,sz:48,rx:.1, ry:.5, rz:.2, sx:.003,sy:.004,sz2:.002,ci:2,ba:.08},
+    {type:'tetra',xp:.63,yp:.28,sz:38,rx:.4, ry:.2, rz:.6, sx:.004,sy:.003,sz2:.004,ci:0,ba:.09},
+  ];
+  function resize(){c.width=innerWidth;c.height=innerHeight;W=c.width;H=c.height;}
+  addEventListener('resize',resize);resize();
+  function proj(pts,rx,ry,rz,cx,cy){return pts.map(([x,y,z])=>{let y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);let x2=x*Math.cos(ry)+z1*Math.sin(ry),z2=-x*Math.sin(ry)+z1*Math.cos(ry);let x3=x2*Math.cos(rz)-y1*Math.sin(rz),y3=x2*Math.sin(rz)+y1*Math.cos(rz);const fov=300,dz=fov+z2;return[cx+x3*(fov/dz),cy+y3*(fov/dz),z2];});}
+  function cubePts(s){const h=s/2;return[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];}
+  const cE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  function tetraPts(s){const r=s*.7;return[[0,-r,0],[r*.816,r*.333,0],[-r*.816,r*.333,0],[0,r*.333,-r*.816]];}
+  const tE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  function octaPts(s){const r=s*.6;return[[0,-r,0],[0,r,0],[r,0,0],[-r,0,0],[0,0,r],[0,0,-r]];}
+  const oE=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+  function drawShape(sh){
+    const cx=sh.xp*W,cy=sh.yp*H,col=P[sh.ci];
+    sh.rx+=sh.sx;sh.ry+=sh.sy;sh.rz+=sh.sz2;
+    ctx.save();ctx.lineWidth=1;
+    if(sh.type==='cube'){const pts=proj(cubePts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);cE.forEach(([a,b])=>{const al=sh.ba*(0.4+0.6*Math.max(0,(pts[a][2]+pts[b][2])/2/sh.sz));ctx.strokeStyle=col+al+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='tetra'){const pts=proj(tetraPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);tE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='octa'){const pts=proj(octaPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);oE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='ring'){const ry2=sh.sz*Math.abs(Math.cos(sh.rx+t));ctx.save();ctx.translate(cx,cy);ctx.rotate(sh.rz+t*sh.sz2*10);ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.ellipse(0,0,sh.sz,Math.max(4,ry2),0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    ctx.restore();
+  }
+  function frame(){ctx.clearRect(0,0,W,H);t+=0.007;shapes.forEach(drawShape);requestAnimationFrame(frame);}
+  frame();
+})();
+
+// ── DATA ──
+const MODULES=[
+  {
+    id:'jerarquia', emoji:'🏛️', title:'La Jerarquía de Accenture',
+    desc:'Los niveles reales, qué significa cada uno y cómo se estructura el poder',
+    topics:[
+      {
+        id:'piramide', title:'La Pirámide de Accenture', subtitle:'8 niveles, un modelo y lo que nadie te explica de entrada',
+        tag:'Estructura', difficulty:'Pro', tagColor:'amber',
+        body:`
+<h3>La estructura oficial</h3>
+<p>Accenture tiene una jerarquía relativamente estandarizada globalmente, aunque los títulos varían levemente por geografía y business group. Lo que no varía es la lógica del modelo: arriba se <strong>vende y se gestiona el cliente</strong>, abajo se <strong>ejecuta el trabajo</strong>. El punto de inflexión es el Manager — ahí cambia la naturaleza del trabajo.</p>
+
+<div class="level-card lv-analyst">
+  <div class="lc-rank">Nivel 1 · Entry Level</div>
+  <div class="lc-title">Analyst</div>
+  <div class="lc-sub">0–2 años · El que hace el trabajo con supervisión directa</div>
+  <div class="lc-body">Ejecuta tareas específicas dentro de un proyecto. Aprende el modelo de trabajo, la metodología y los clientes. Su output es directo: un entregable, un análisis, un código, un documento. El foco es 100% en hacer bien lo que se le pide. No gestiona a nadie. Se evalúa por calidad de ejecución y capacidad de aprendizaje.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(59,130,246,0.12);color:var(--primary)">Ejecución</span>
+    <span class="lc-pill" style="background:rgba(59,130,246,0.12);color:var(--primary)">Aprendizaje</span>
+    <span class="lc-pill" style="background:rgba(59,130,246,0.12);color:var(--primary)">Sin reporte directo</span>
+  </div>
+</div>
+
+<div class="level-card lv-consultant">
+  <div class="lc-rank">Nivel 2 · Junior</div>
+  <div class="lc-title">Consultant / Associate</div>
+  <div class="lc-sub">2–4 años · Mayor autonomía, empieza a liderar módulos</div>
+  <div class="lc-body">Toma ownership de partes del proyecto sin supervisión constante. Puede liderar a analysts en módulos específicos. Empieza a tener interacción directa con el cliente en reuniones de trabajo (no en conversaciones estratégicas). Se evalúa por autonomía, calidad de output y capacidad de gestionar su tiempo sin que le digan qué hacer cada día.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(34,211,238,0.1);color:var(--secondary)">Módulos propios</span>
+    <span class="lc-pill" style="background:rgba(34,211,238,0.1);color:var(--secondary)">Contacto cliente</span>
+    <span class="lc-pill" style="background:rgba(34,211,238,0.1);color:var(--secondary)">Puede liderar analysts</span>
+  </div>
+</div>
+
+<div class="level-card lv-manager">
+  <div class="lc-rank">Nivel 3 · El punto de inflexión</div>
+  <div class="lc-title">Manager</div>
+  <div class="lc-sub">5–8 años · Acá cambia todo — de hacer a gestionar</div>
+  <div class="lc-body">El Manager es el primer nivel donde la naturaleza del trabajo cambia fundamentalmente. Ya no hace el trabajo — hace que otros lo hagan bien. Gestiona el día a día del proyecto: asigna trabajo, resuelve bloqueos, mantiene la calidad del entregable, y es el punto de contacto operativo con el cliente. También empieza a participar en propuestas y en el desarrollo de negocio de forma incipiente. Es el rol más demandante del escalafón porque tiene presión desde arriba (Senior Manager/Director) y desde abajo (el equipo).</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(74,222,128,0.1);color:var(--green)">Gestión del equipo</span>
+    <span class="lc-pill" style="background:rgba(74,222,128,0.1);color:var(--green)">Dueño del proyecto</span>
+    <span class="lc-pill" style="background:rgba(74,222,128,0.1);color:var(--green)">P&L básico</span>
+  </div>
+</div>
+
+<div class="level-card lv-senior-manager">
+  <div class="lc-rank">Nivel 4 · Senior</div>
+  <div class="lc-title">Senior Manager</div>
+  <div class="lc-sub">8–12 años · Múltiples proyectos, desarrollo de negocio real</div>
+  <div class="lc-body">Gestiona múltiples proyectos simultáneamente o proyectos de gran escala. Tiene conversaciones estratégicas con el cliente — no solo operativas. Empieza a tener responsabilidad real de desarrollo de negocio: identificar oportunidades, nutrir relaciones, participar activamente en propuestas. El trabajo en el proyecto en sí mismo representa solo el 40-50% de su tiempo — el resto es cliente y negocio.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(251,191,36,0.1);color:var(--amber)">Portfolio de proyectos</span>
+    <span class="lc-pill" style="background:rgba(251,191,36,0.1);color:var(--amber)">Desarrollo de negocio</span>
+    <span class="lc-pill" style="background:rgba(251,191,36,0.1);color:var(--amber)">P&L del portafolio</span>
+  </div>
+</div>
+
+<div class="level-card lv-associate-director">
+  <div class="lc-rank">Nivel 5 · Pre-Director</div>
+  <div class="lc-title">Associate Director (en algunos mercados: Principal Director)</div>
+  <div class="lc-sub">12–15 años · Paso previo al Director en mercados que tienen este nivel</div>
+  <div class="lc-body">No todos los mercados tienen este nivel — en Argentina y LATAM a veces se va directo de Senior Manager a Director. Donde existe, es un nivel de transición: la persona ya no gestiona proyectos sino que gestiona Managers. Su foco es la cuenta del cliente como unidad — no proyectos individuales. Responsabilidad comercial significativa.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(251,146,60,0.1);color:var(--orange)">Gestión de managers</span>
+    <span class="lc-pill" style="background:rgba(251,146,60,0.1);color:var(--orange)">Cuenta cliente</span>
+    <span class="lc-pill" style="background:rgba(251,146,60,0.1);color:var(--orange)">Foco en ventas</span>
+  </div>
+</div>
+
+<div class="level-card lv-director">
+  <div class="lc-rank">Nivel 6 · Senior Leadership</div>
+  <div class="lc-title">Director</div>
+  <div class="lc-sub">15+ años · El primer nivel de "senior leadership" real</div>
+  <div class="lc-body">El Director es responsable de una cuenta o un conjunto de cuentas. Ya no mira proyectos individuales — mira la relación con el cliente en su conjunto. Su trabajo es entender la agenda estratégica del cliente, posicionar a Accenture como el partner de referencia, y generar las oportunidades que los Senior Managers y Managers van a ejecutar. Tiene P&L de la cuenta. Participa en decisiones de staffing y de estrategia del practice. La ejecución del trabajo la supervisa pero no la hace.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(139,92,246,0.1);color:var(--accent)">Owner de la cuenta</span>
+    <span class="lc-pill" style="background:rgba(139,92,246,0.1);color:var(--accent)">P&L significativo</span>
+    <span class="lc-pill" style="background:rgba(139,92,246,0.1);color:var(--accent)">Agenda del CEO cliente</span>
+  </div>
+</div>
+
+<div class="level-card lv-managing-director">
+  <div class="lc-rank">Nivel 7 · C-Suite Interno</div>
+  <div class="lc-title">Managing Director</div>
+  <div class="lc-sub">Senior leadership · Múltiples cuentas, practice o geografía</div>
+  <div class="lc-body">El Managing Director (MD) gestiona un portfolio de cuentas, un practice (ej: Accenture Technology en Argentina) o una geografía. Ya no mira clientes individuales — mira el mercado. Su trabajo es estrategia de go-to-market, alianzas (con SAP, Microsoft, Salesforce), desarrollo del equipo senior, y relación con liderazgo global. Los Directors le reportan. Tiene impacto en las decisiones de contratación y promoción de toda su área.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(244,114,182,0.1);color:var(--highlight)">Practice / geografía</span>
+    <span class="lc-pill" style="background:rgba(244,114,182,0.1);color:var(--highlight)">Estrategia de mercado</span>
+    <span class="lc-pill" style="background:rgba(244,114,182,0.1);color:var(--highlight)">Alianzas estratégicas</span>
+  </div>
+</div>
+
+<div class="level-card lv-partner">
+  <div class="lc-rank">Nivel 8 · La cima</div>
+  <div class="lc-title">Senior Managing Director / Partner / Global Partner</div>
+  <div class="lc-sub">La élite de Accenture · ~5% del headcount total</div>
+  <div class="lc-body">El nivel Partner en Accenture (formalmente llamado Senior Managing Director) implica equity en la firma. Son los propietarios del negocio. Su trabajo es enteramente externo: relaciones con CEOs y Boards de los clientes más grandes, posicionamiento de Accenture en industria, desarrollo de los negocios del futuro. Los Partners globales participan en las decisiones estratégicas de la compañía. En LATAM hay muy pocos — la mayoría están en UK, US, India y Alemania.</div>
+  <div class="lc-pills">
+    <span class="lc-pill" style="background:rgba(251,191,36,0.12);color:var(--amber)">Equity en la firma</span>
+    <span class="lc-pill" style="background:rgba(251,191,36,0.12);color:var(--amber)">Agenda de industria</span>
+    <span class="lc-pill" style="background:rgba(251,191,36,0.12);color:var(--amber)">CEO relationships</span>
+    <span class="lc-pill" style="background:rgba(251,191,36,0.12);color:var(--amber)">~$500K-2M+ comp</span>
+  </div>
+</div>
+
+<div class="callout orange"><strong>Lo que no dice el organigrama</strong>La jerarquía formal coexiste con una jerarquía informal de influencia. Un Senior Manager con una relación de 10 años con el CTO del cliente más grande de la cuenta puede tener más poder real que un Director recién llegado. En consulting, las relaciones son el activo más valioso — y son intransferibles.</div>`
+      },
+      {
+        id:'diferencias-reales', title:'La Diferencia Real Entre Niveles', subtitle:'Lo que cambia en el trabajo diario al subir cada escalón',
+        tag:'Estructura', difficulty:'Pro', tagColor:'amber',
+        body:`
+<h3>El cambio más importante: de hacer a vender</h3>
+<p>La transición más radical en una carrera de consulting no es de Analyst a Manager — es de <strong>Manager a Director</strong>. Hasta Manager, el trabajo es fundamentalmente de entrega. A partir de Director, el trabajo es fundamentalmente de generación de negocio. Esta transición es donde la mayoría de los Senior Managers se estancan o eligen no subir.</p>
+
+<table class="data-table">
+<tr><th>Dimensión</th><th>Analyst / Consultant</th><th>Manager</th><th>Senior Manager / Director</th><th>MD / Partner</th></tr>
+<tr><td>Foco del tiempo</td><td>100% ejecución</td><td>70% ejecución, 30% gestión</td><td>40% entrega, 60% cliente/negocio</td><td>10% entrega, 90% negocio/mercado</td></tr>
+<tr><td>Métrica principal</td><td>Calidad del entregable</td><td>Delivery del proyecto (tiempo, costo, calidad)</td><td>Revenue de la cuenta</td><td>Revenue del portfolio / práctica</td></tr>
+<tr><td>Interacción con el cliente</td><td>Nivel operativo</td><td>Nivel operativo-medio</td><td>Nivel directivo del cliente</td><td>C-level y Board</td></tr>
+<tr><td>Desarrollo de negocio</td><td>Ninguno</td><td>Incipiente (participa en propuestas)</td><td>Central (genera oportunidades)</td><td>Estratégico (define el mercado)</td></tr>
+<tr><td>P&L responsabilidad</td><td>Ninguna</td><td>Proyecto individual</td><td>Cuenta / conjunto de proyectos</td><td>Practice / geografía entera</td></tr>
+<tr><td>Habilidad más crítica</td><td>Capacidad técnica</td><td>Gestión de equipo y expectativas</td><td>Construcción de relaciones</td><td>Visión estratégica + influencia</td></tr>
+</table>
+
+<div class="insight"><div class="insight-label">La realidad del Manager en consulting</div><div class="insight-text">El Manager es el rol con mayor presión relativa de la pirámide. El Director lo presiona para que el cliente esté contento y el trabajo avance. El equipo lo presiona para tener claridad, dirección y protección. El cliente lo presiona para resolver problemas en tiempo real. Y a diferencia de los niveles superiores, todavía tiene que meterse en los detalles del trabajo cuando algo no sale bien. Es el rol donde más gente decide "esto no es para mí".</div></div>
+
+<h3>El modelo "Up or Out"</h3>
+<p>Accenture, como la mayoría de las grandes consultoras, opera implícitamente bajo un modelo "up or out": si en cierto tiempo no progresás al siguiente nivel, la empresa —de formas más o menos explícitas— te impulsa hacia afuera. El período varía por nivel:</p>
+<table class="data-table">
+<tr><th>Nivel</th><th>Tiempo típico en el nivel</th><th>Si no se asciende</th></tr>
+<tr><td>Analyst</td><td>1,5–2,5 años</td><td>Se conversa la transición o salida</td></tr>
+<tr><td>Consultant</td><td>2–3 años</td><td>Revisión de performance, eventualmente salida</td></tr>
+<tr><td>Manager</td><td>3–5 años</td><td>Se puede quedar más tiempo — es un nivel estable</td></tr>
+<tr><td>Senior Manager</td><td>3–6 años</td><td>Más flexible — muchos se quedan años en este nivel</td></tr>
+<tr><td>Director+</td><td>Sin límite formal</td><td>El modelo cambia — la performance es el revenue generado</td></tr>
+</table>
+
+<div class="callout teal"><strong>La excepción al "up or out"</strong>Roles técnicos altamente especializados (arquitectos, especialistas en IA, líderes de práctica técnica) pueden mantenerse en niveles intermedios sin presión de ascenso si son un asset escaso para la firma. Accenture creó tracks técnicos paralelos (Distinguished Engineer, Fellow) exactamente para retener talento que no quiere el camino gerencial.</div>`
+      },
+    ]
+  },
+  {
+    id:'roles-reales', emoji:'🎭', title:'Qué Hacen Realmente',
+    desc:'Un día en la vida de cada nivel — sin el discurso corporativo',
+    topics:[
+      {
+        id:'dia-a-dia', title:'Un Día en la Vida de Cada Nivel', subtitle:'Lo que realmente ocupa el tiempo en cada posición',
+        tag:'Realidad', difficulty:'Pro', tagColor:'orange',
+        body:`
+<h3>Analyst — Un lunes típico</h3>
+<div class="fact-box"><div class="fact-num">7:00 AM – 11:59 PM (en períodos de crunch)</div><div class="fact-text">Trabaja en los entregables asignados por el Manager. Prepara slides para una presentación que se hace en 3 días. Asiste a reuniones de status donde escucha más de lo que habla. Después de las reuniones recibe feedback del Consultant o Manager sobre qué cambiar. Incorpora el feedback. Repite. En proyectos SAP o de tecnología: configura, testea, documenta. La jornada extendida es culturalmente normalizada en proyectos de crunch — y se espera que el Analyst esté disponible.</div></div>
+
+<h3>Manager — "El sandwich"</h3>
+<div class="fact-box"><div class="fact-num">El rol de mayor estrés relativo</div><div class="fact-text">9 AM: reunión de status con el cliente — el Manager presenta avance, gestiona inquietudes, toma nota de lo que preocupa al cliente. 11 AM: distribuye las notas a su equipo y asigna acciones. 12 PM: revisa el trabajo del Analyst y devuelve feedback. 2 PM: call con el Director para actualizar el estado del proyecto y escalar un riesgo. 3 PM: entrevista a un candidato para incorporar al equipo. 4 PM: revisa una propuesta para un scope adicional que el cliente pidió. 6 PM: revisa el deck de la presentación de mañana. Lo que el Director ve es un proyecto que avanza. Lo que el equipo ve es claridad y dirección. Lo que el Manager ve es todo lo que podría salir mal.</div></div>
+
+<h3>Director — "El que abre puertas"</h3>
+<div class="fact-box"><div class="fact-num">Agenda completamente distinta al Manager</div><div class="fact-text">El Director no tiene una semana de trabajo — tiene una agenda de reuniones. Desayuno con el CFO del cliente hablando de la agenda de transformación de los próximos 3 años. Almuerzo con un partner de Microsoft para explorar una alianza en el contexto de Copilot. Tarde: revisión de una propuesta de $2M con su equipo — no la escribe, la revisa y decide si el pricing y el approach son correctos. Presentación a la Gerencia del cliente de los resultados de un proyecto. Viernes: call con el MD para actualizar el pipeline de oportunidades. El Director raramente está en la oficina más de 3 días por semana — está en el cliente.</div></div>
+
+<h3>Managing Director — "El arquitecto del negocio"</h3>
+<div class="fact-box"><div class="fact-num">Foco en el mercado, no en los clientes individuales</div><div class="fact-text">El MD no gestiona proyectos ni cuentas — gestiona el negocio de Accenture en su área. Una semana típica: lunes en Buenos Aires con su equipo senior revisando el pipeline del trimestre y haciendo decisiones de staffing y recursos. Miércoles en Bogotá para una reunión con el CEO de un cliente potencial — un pitch de posicionamiento, no una propuesta concreta. Jueves en Santiago para la revisión de fin de año de una cuenta grande. El MD es el que decide en qué industrias y clientes invertir el tiempo de la firma, qué ofertas desarrollar, y qué personas promover.</div></div>
+
+<h3>Partner / Senior MD — "El cara de la firma"</h3>
+<div class="fact-box"><div class="fact-num">Agenda de industria, no de proyectos</div><div class="fact-text">El Partner aparece en los paneles de industria. Habla en el Foro Económico Mundial sobre el futuro de la IA en los servicios financieros. Tiene una relación de confianza personal con 5-10 CEOs de las empresas más grandes de la industria. Cuando su teléfono suena y es el CEO de un banco multinacional a las 8 PM, lo atiende — y esa conversación puede derivar en un proyecto de $10M. Su valor no es técnico ni gerencial — es la confianza que genera en ese nivel de la organización del cliente.</div></div>`
+      },
+      {
+        id:'accenture-business', title:'Cómo Funciona el Negocio de Accenture', subtitle:'Cómo se vende, cómo se factura y por qué importa entenderlo',
+        tag:'Negocio', difficulty:'Pro', tagColor:'orange',
+        body:`
+<h3>El modelo de negocio básico</h3>
+<p>Accenture factura por tiempo de sus consultores. El modelo central es: <strong>cobrar más por hora de lo que le cuesta tener esa persona</strong>. La diferencia es el margen que financia la estructura, la inversión y las ganancias. Todo en Accenture gira alrededor de esta ecuación.</p>
+<div class="formula-box">Revenue = Consultores × Horas facturables × Tarifa por hora
+
+Margen = Revenue − (Costo del equipo + Overhead + Inversión)
+
+Utilization rate = Horas facturadas / Horas disponibles
+Target típico: 85-90% para niveles de ejecución</div>
+
+<h3>Los cuatro drivers del negocio de consulting</h3>
+<table class="data-table">
+<tr><th>Driver</th><th>Descripción</th><th>Quién lo gestiona</th></tr>
+<tr><td>Utilization</td><td>% del tiempo que los consultores están en proyectos billables. Si un consultant está "en el banco" (sin proyecto), es un costo sin revenue</td><td>Manager + Staffing</td></tr>
+<tr><td>Billing rates</td><td>Cuánto cobra Accenture por hora de cada perfil. Varía por nivel, especialidad y cliente</td><td>Director + MD</td></tr>
+<tr><td>Scope growth</td><td>Hacer crecer el scope de un proyecto existente — el cliente quiere más, Accenture lo entrega y factura más</td><td>Manager + Senior Manager</td></tr>
+<tr><td>New logos / expansión</td><td>Traer clientes nuevos o expandirse en cuentas existentes a nuevas áreas</td><td>Director + MD + Partner</td></tr>
+</table>
+
+<h3>El concepto de "cuenta" — la unidad de negocio real</h3>
+<p>En Accenture, una <strong>cuenta</strong> es una empresa cliente con la que Accenture tiene una relación activa. Las cuentas se clasifican informalmente por su revenue anual y potencial:</p>
+<table class="data-table">
+<tr><th>Tipo</th><th>Revenue anual típico</th><th>Quién la lidera</th></tr>
+<tr><td>Cuentas diamond / global key</td><td>$100M+/año</td><td>Partner global + MD local</td></tr>
+<tr><td>Cuentas grandes</td><td>$10M–$100M/año</td><td>Director / MD</td></tr>
+<tr><td>Cuentas medias</td><td>$1M–$10M/año</td><td>Senior Manager / Director</td></tr>
+<tr><td>Proyectos standalone</td><td>&lt;$1M</td><td>Manager con soporte de SM</td></tr>
+</table>
+
+<div class="callout amber"><strong>El concepto de "land and expand"</strong>Accenture rara vez entra a un cliente con un proyecto grande de entrada. La estrategia clásica es "land" — entrar con un proyecto pequeño, demostrar valor, construir la relación — y luego "expand" — crecer el scope, entrar en otras áreas del cliente, convertirse en el partner de referencia. El Manager ejecuta el "land". El Director diseña el "expand".</div>
+
+<h3>Las propuestas — cómo se gana trabajo nuevo</h3>
+<p>Cuando un cliente emite un RFP (Request for Proposal) o hay una oportunidad de venta, Accenture arma un equipo de propuesta. El proceso:</p>
+<ul>
+<li><strong>Capture phase:</strong> el Director y Senior Manager entienden qué quiere el cliente antes de que emita el RFP — a veces influyen en cómo se redacta</li>
+<li><strong>Propuesta técnica:</strong> el Manager y Consultants escriben el approach, la metodología, el equipo propuesto</li>
+<li><strong>Propuesta económica:</strong> el Senior Manager / Director define el pricing y el margen target</li>
+<li><strong>Presentación oral (Orals):</strong> el Director o MD presenta al cliente — es el momento de decisión más importante</li>
+<li><strong>Negociación:</strong> el cliente pide descuento, se ajusta scope o precio</li>
+</ul>`
+      },
+    ]
+  },
+  {
+    id:'carrera', emoji:'📈', title:'Trayectoria de Carrera',
+    desc:'Cómo se progresa, qué evalúan y cómo proyectar tu carrera desde donde estás',
+    topics:[
+      {
+        id:'como-se-asciende', title:'Cómo se Asciende en Accenture', subtitle:'Los criterios reales de promoción — más allá del performance review',
+        tag:'Carrera', difficulty:'Pro', tagColor:'green',
+        body:`
+<h3>El sistema formal de evaluación</h3>
+<p>Accenture usa un sistema de performance review anual (anteriormente llamado Performance Achievement, ahora evolucionado). Los componentes típicos:</p>
+<ul>
+<li><strong>Contribution to clients:</strong> calidad del trabajo entregado en proyectos</li>
+<li><strong>Contribution to people:</strong> desarrollo de otros, liderazgo de equipo</li>
+<li><strong>Contribution to Accenture:</strong> aporte a la firma más allá del proyecto (innovation, recruitment, community)</li>
+<li><strong>Financial contribution:</strong> revenue generado o habilitado (más relevante en niveles senior)</li>
+</ul>
+<h3>Lo que realmente impulsa el ascenso</h3>
+<div class="callout orange"><strong>La regla no escrita más importante</strong>En consulting, nadie asciende solo por hacer bien su trabajo. El ascenso requiere visibilidad y sponsorship. Un sponsor es alguien en un nivel superior que activamente aboga por vos en las reuniones de talento donde se deciden las promociones. Sin sponsor, podés tener el mejor performance review del equipo y no ascender. Con sponsor, un performance sólido (no perfecto) es suficiente.</div>
+
+<table class="data-table">
+<tr><th>Factor</th><th>Peso real</th><th>Cómo construirlo</th></tr>
+<tr><td>Performance en proyectos</td><td>Necesario pero no suficiente</td><td>Entregables de calidad, feedback positivo del cliente</td></tr>
+<tr><td>Visibilidad con liderazgo</td><td>Muy alto</td><td>Estar en proyectos que el Director/MD ve, presentar ante seniors</td></tr>
+<tr><td>Sponsor activo</td><td>Crítico en niveles medios-altos</td><td>Trabajar con el mismo Director en proyectos clave, demostrar potencial</td></tr>
+<tr><td>Red interna</td><td>Importante desde Manager en adelante</td><td>Colaborar cross-practice, ser referenciado por otros</td></tr>
+<tr><td>Desarrollo de negocio</td><td>Indispensable desde SM en adelante</td><td>Identificar oportunidades, traer leads, participar en propuestas</td></tr>
+<tr><td>Specialty / diferenciación</td><td>Acelerador en todos los niveles</td><td>Ser el referente de algo escaso: IA, SAP en un nicho, sector específico</td></tr>
+</table>
+
+<h3>Las transiciones de carrera más difíciles</h3>
+<h4>Consultant → Manager</h4>
+<p>El salto conceptual es de "hacer" a "hacer que otros hagan". Muchos Consultants brillantes fracasan en Manager porque quieren seguir haciendo el trabajo ellos mismos en lugar de delegarlo. El manager que no delega es un cuello de botella para su equipo y un riesgo para el proyecto.</p>
+<h4>Senior Manager → Director</h4>
+<p>El salto más duro de la carrera. Requiere pasar de ser un excelente gestor de proyectos a ser un constructor de relaciones comerciales. Las habilidades que te llevaron hasta acá (rigor, delivery, gestión) dejan de ser las más importantes. Lo que importa ahora es tu capacidad de generar confianza con ejecutivos del cliente y convertir esa confianza en negocio.</p>
+
+<div class="analogy"><div class="analogy-label">La transición más honesta</div><div class="analogy-text">"Hasta Senior Manager, el trabajo es como jugar ajedrez: hay reglas claras, los mejores movimientos se pueden aprender, y ganar requiere habilidad técnica y estrategia. A partir de Director, es más como el póker: la habilidad importa, pero también importa leer a las personas, gestionar la incertidumbre, y saber cuándo apostar fuerte aunque no tengas todas las cartas."</div></div>`
+      },
+      {
+        id:'desde-qa', title:'Tu Trayectoria desde QA hacia Arriba', subtitle:'Cómo se ve el camino desde una posición técnica en Accenture',
+        tag:'Carrera Personal', difficulty:'Pro', tagColor:'green',
+        body:`
+<h3>El camino del especialista técnico</h3>
+<p>En Accenture, hay dos grandes caminos de carrera: el <strong>track gerencial</strong> (hacia Director/MD/Partner) y el <strong>track técnico</strong> (hacia Architect, Distinguished Engineer, o líder de practice). Para alguien con background en QA y AI, el segundo track es igualmente válido y en 2024-2025 tiene demanda muy alta.</p>
+
+<table class="data-table">
+<tr><th>Año aprox.</th><th>Track gerencial</th><th>Track técnico / especialista</th></tr>
+<tr><td>0–2</td><td>Analyst</td><td>QA Engineer / Junior AI Tester</td></tr>
+<tr><td>2–4</td><td>Consultant</td><td>Senior QA / AI QA Specialist</td></tr>
+<tr><td>4–7</td><td>Manager</td><td>QA Lead / AI Testing Lead / Automation Architect</td></tr>
+<tr><td>7–12</td><td>Senior Manager</td><td>Principal / QA Practice Lead / AI Delivery Expert</td></tr>
+<tr><td>12+</td><td>Director / MD</td><td>Distinguished Engineer / Practice Director / CTO Advisor</td></tr>
+</table>
+
+<h3>Lo que tu perfil actual ya tiene</h3>
+<p>Desde un rol de QA Engineer especializado en AI en DIRECTV/Accenture, tenés activos que son escasos en la pirámide:</p>
+<ul>
+<li><strong>QA de sistemas LLM:</strong> muy poca gente en Accenture sabe testear chatbots basados en Claude/Bedrock. Eso es escasez real.</li>
+<li><strong>Copilot Studio + agentes:</strong> la capacidad de construir agentes que automatizan trabajo de QA es algo que los Managers y Directors están buscando para vender a sus clientes.</li>
+<li><strong>Contexto multi-país:</strong> haber trabajado en seis países con variaciones lingüísticas y regulatorias es un asset para proyectos de escala regional.</li>
+<li><strong>Certificación Agentic AI:</strong> diferenciación concreta en un área donde la demanda supera la oferta.</li>
+</ul>
+
+<div class="insight"><div class="insight-label">La jugada de carrera más inteligente desde tu posición</div><div class="insight-text">Convertirse en el referente interno de "QA para sistemas de IA" en Accenture LATAM. No hay mucha competencia para ese rol todavía. Eso implica: documentar lo que aprendiste en DIRECTV en un formato que Accenture pueda reutilizar (un framework, una metodología), presentarlo internamente, y posicionarte como el recurso al que los Managers y Directors acuden cuando tienen un proyecto de AI que necesita testing. Eso crea visibilidad con el liderazgo que eventualmente se convierte en sponsorship.</div></div>
+
+<h3>Movimiento lateral — una opción subestimada</h3>
+<p>Antes de pensar en ascender verticalmente, vale considerar moverse lateralmente a proyectos o practices con mayor visibilidad. Un QA en un proyecto pequeño de bajo perfil puede tener mejor performance que uno en un proyecto grande — pero el que está en el proyecto grande tiene más visibilidad con el Director y más chance de que lo noten.</p>`
+      },
+    ]
+  },
+  {
+    id:'negocio', emoji:'💼', title:'El Negocio del Consulting',
+    desc:'Cómo se vende, cómo se entrega y la economía detrás de cada proyecto',
+    topics:[
+      {
+        id:'tipos-proyectos', title:'Tipos de Proyectos y Contratos', subtitle:'Strategy, implementation, managed services y outsourcing',
+        tag:'Negocio', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>El portfolio de servicios de Accenture</h3>
+<p>Accenture no es solo "consultora" — es una firma de servicios profesionales con cinco grandes segmentos que compiten y se complementan.</p>
+<table class="data-table">
+<tr><th>Segmento</th><th>Qué hace</th><th>Margen típico</th><th>Ciclo de venta</th></tr>
+<tr><td>Strategy & Consulting</td><td>Diagnóstico, estrategia, transformación organizacional</td><td>30–40%</td><td>Largo — requiere confianza C-level</td></tr>
+<tr><td>Technology</td><td>Implementación de sistemas (SAP, Salesforce, AWS, custom dev)</td><td>20–28%</td><td>Medio — RFPs competitivos</td></tr>
+<tr><td>Operations (BPO)</td><td>Gestión de operaciones del cliente — call centers, back office</td><td>15–22%</td><td>Muy largo — contratos multi-año</td></tr>
+<tr><td>Industry X</td><td>Digital en manufactura, ingeniería, productos físicos</td><td>25–35%</td><td>Medio-largo</td></tr>
+<tr><td>Song (ex-Accenture Interactive)</td><td>Marketing, experiencia del cliente, creatividad</td><td>28–38%</td><td>Variable</td></tr>
+</table>
+
+<h3>Tipos de contratos</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Cómo funciona</th><th>Riesgo para Accenture</th><th>Caso de uso</th></tr>
+<tr><td>Time & Materials (T&M)</td><td>Se factura por horas trabajadas. Cliente paga lo que consume.</td><td>Bajo — Accenture cobra por tiempo independientemente del outcome</td><td>Proyectos con scope incierto, desarrollo ágil</td></tr>
+<tr><td>Fixed Price</td><td>Precio fijo por un entregable definido. Accenture asume el riesgo de sobrecosto.</td><td>Alto — si el scope crece o hay problemas, el margen se come</td><td>Proyectos con scope muy bien definido</td></tr>
+<tr><td>Managed Services</td><td>Accenture opera un servicio del cliente por un fee mensual recurrente</td><td>Medio — predecible pero requiere eficiencia operativa</td><td>Infraestructura, soporte, BPO</td></tr>
+<tr><td>Outcome-based</td><td>Accenture cobra en función de resultados logrados (KPIs, ahorro generado)</td><td>Muy alto — pero márgenes potencialmente altísimos</td><td>Transformaciones con métricas claras</td></tr>
+</table>
+
+<div class="callout primary"><strong>Por qué el Manager odia el Fixed Price</strong>En un contrato T&M, si el cliente pide más trabajo, se factúra más. En Fixed Price, el Manager tiene que decirle que no al cliente o absorber el costo internamente. Los proyectos Fixed Price son los que más presionan al equipo porque cada hora adicional es margen perdido. El Manager tiene que ser muy firme gestionando el scope — y eso genera fricción con el cliente.</div>
+
+<h3>El "bench" — el costo oculto del consulting</h3>
+<p>Un consultor "en el bench" (sin proyecto asignado) es un costo que no genera revenue. Las firmas de consulting invierten en capacitación y desarrollo durante el bench para aprovecharlo, pero la presión por reubicar a las personas rápido es enorme. El bench elevado destruye los márgenes. Por eso el staffing y la utilization son métricas tan críticas.</p>`
+      },
+    ]
+  },
+  {
+    id:'liderazgo', emoji:'🧠', title:'Liderazgo en Consulting',
+    desc:'Frameworks, habilidades y la mentalidad de los mejores líderes',
+    topics:[
+      {
+        id:'habilidades-senior', title:'Las Habilidades del Líder Senior', subtitle:'Lo que separa a los que llegan de los que no',
+        tag:'Liderazgo', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>El modelo de liderazgo que realmente importa</h3>
+<p>En Accenture, los líderes más efectivos en niveles senior no son los más inteligentes técnicamente ni los mejores gestores. Son los que combinan tres capacidades que pocas personas tienen simultáneamente:</p>
+
+<div class="fact-box"><div class="fact-num">1. Credibilidad técnica suficiente</div><div class="fact-text">No necesitan saber hacer el trabajo — necesitan saber qué es bueno, qué es malo, y cuándo su equipo les está vendiendo humo. Un Director que no entiende nada de tecnología es fácilmente manipulable por el cliente técnico o por su propio equipo. La credibilidad técnica no tiene que ser profunda — tiene que ser suficiente para hacer las preguntas correctas.</div></div>
+
+<div class="fact-box"><div class="fact-num">2. Inteligencia política organizacional</div><div class="fact-text">En el cliente, cada ejecutivo tiene una agenda propia. El CFO quiere controlar costos. El CTO quiere autonomía técnica. El COO quiere eficiencia. El CDO quiere innovación. El líder senior de Accenture tiene que entender esas agendas y posicionar el trabajo de su equipo como un beneficio para cada una. El que ignora la política interna del cliente fracasa aunque el trabajo técnico sea excelente.</div></div>
+
+<div class="fact-box"><div class="fact-num">3. Construcción de confianza a largo plazo</div><div class="fact-text">La confianza de un CEO o CFO no se construye en una reunión — se construye en años de interacciones donde la persona cumplió lo que prometió, fue honesta cuando las cosas iban mal, y puso el interés del cliente por encima de la venta fácil. Los mejores Partners de Accenture tienen relaciones de 15-20 años con sus clientes más importantes. Esas relaciones valen más que cualquier metodología o tecnología.</div></div>
+
+<h3>El arte de dar malas noticias</h3>
+<p>Una de las habilidades más valoradas en el liderazgo de consulting es saber comunicar problemas sin destruir la relación con el cliente. El framework básico:</p>
+<div class="formula-box">SITUACIÓN: "Identificamos un riesgo en el cronograma del módulo X"
+IMPACTO:    "Si no actuamos, el go-live se retrasa 3 semanas"
+OPCIONES:   "Tenemos tres alternativas: [A] reduce scope, [B] agrega recursos,
+             [C] acepta el delay con plan de mitigación"
+RECOMENDACIÓN: "Recomendamos la opción B porque [razones]"
+DECISIÓN:   "¿Cuál prefieren avanzar?"
+
+→ El cliente se entera del problema Y tiene opciones
+→ El consultor posiciona su expertise (la recomendación)
+→ La decisión queda en el cliente (ownership del problema)</div>
+
+<h3>Frameworks de liderazgo que se usan en la práctica</h3>
+<table class="data-table">
+<tr><th>Framework</th><th>Para qué sirve</th><th>Nivel donde más aplica</th></tr>
+<tr><td>Situational Leadership (Hersey-Blanchard)</td><td>Adaptar el estilo de liderazgo a la madurez del equipo</td><td>Manager</td></tr>
+<tr><td>Stakeholder Mapping + Influence</td><td>Navegar la política organizacional del cliente</td><td>Senior Manager / Director</td></tr>
+<tr><td>SCQA (Situation-Complication-Question-Answer)</td><td>Estructurar comunicaciones ejecutivas</td><td>Todos — especialmente Consultant y Manager</td></tr>
+<tr><td>OKRs</td><td>Alinear objetivos del equipo con los de la cuenta</td><td>Manager / Senior Manager</td></tr>
+<tr><td>Issue Tree / MECE</td><td>Estructurar problemas complejos para análisis</td><td>Todos — la base del pensamiento de consulting</td></tr>
+</table>`
+      },
+      {
+        id:'comunicacion-ejecutiva', title:'Comunicación Ejecutiva', subtitle:'Cómo piensan y se comunican los líderes en consulting',
+        tag:'Comunicación', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>El principio de la pirámide (Minto)</h3>
+<p>Barbara Minto formalizó en McKinsey el principio de comunicación que usa toda la industria del consulting: <strong>conclusión primero, luego soporte</strong>. Los ejecutivos no tienen tiempo para seguir el razonamiento inductivo — necesitan la respuesta primero y los fundamentos después si los quieren.</p>
+<div class="formula-box">❌ Mal:  "Analizamos tres opciones. La opción A tiene estas ventajas y
+         estas desventajas. La opción B tiene... La opción C tiene...
+         Por todo esto, recomendamos la opción B."
+
+✅ Bien: "Recomendamos la opción B.
+         Se basa en tres razones: [1], [2], [3].
+         Las opciones A y C fueron descartadas por [razón concisa]."</div>
+
+<h3>La regla de los 3 puntos</h3>
+<p>En consulting, toda recomendación, todo update, todo análisis se estructura en tres puntos. No dos, no cuatro — tres. Es un estándar implícito que los ejecutivos esperan y que hace la comunicación más memorable y procesable.</p>
+
+<h3>El "elevator pitch" de un proyecto</h3>
+<p>Todo Manager debe poder explicar su proyecto en 30 segundos a cualquier ejecutivo. El formato:</p>
+<div class="formula-box">"Estamos ayudando a [cliente] a [objetivo de negocio concreto]
+a través de [approach/solución en términos simples],
+lo que va a resultar en [beneficio medible]
+en [timeframe]."
+
+Ejemplo:
+"Estamos ayudando a Telecom Argentina a reducir el churn de clientes de fibra
+en un 25% implementando un modelo predictivo de IA que identifica clientes
+en riesgo de fuga 30 días antes — lo lanzamos en Q2."</div>
+
+<h3>Las reuniones ejecutivas — cómo funcionan</h3>
+<p>Una reunión con el CTO o CFO del cliente es radicalmente distinta a una reunión operativa:</p>
+<ul>
+<li><strong>Duración:</strong> 30-45 minutos máximo. Si pedís más, ya perdiste.</li>
+<li><strong>Materiales:</strong> 3-5 slides, máximo. Los ejecutivos no leen decks largos en la reunión.</li>
+<li><strong>Objetivo:</strong> una sola decisión o endorsement. No information sessions.</li>
+<li><strong>Dinámica:</strong> el ejecutivo habla mucho. El consultor escucha, hace preguntas, y facilita — no presenta.</li>
+<li><strong>Follow-up:</strong> los acuerdos se confirman por mail en las 24 horas siguientes.</li>
+</ul>
+<div class="callout accent"><strong>La regla de oro de las reuniones ejecutivas</strong>Entrás con una pregunta. Salís con una respuesta. Si no hay una decisión que el ejecutivo puede tomar en esa reunión, la reunión no debería existir. El tiempo del ejecutivo es el recurso más escaso del proyecto — y quien lo respeta construye credibilidad.</div>`
+      },
+    ]
+  },
+  {
+    id:'cultura', emoji:'🌐', title:'La Cultura de Accenture',
+    desc:'Cómo funciona por dentro, sus valores reales y lo que no te cuentan en el onboarding',
+    topics:[
+      {
+        id:'cultura-real', title:'La Cultura Real de Accenture', subtitle:'Lo que está escrito y lo que realmente opera en el día a día',
+        tag:'Cultura', difficulty:'Pro', tagColor:'teal',
+        body:`
+<h3>Los valores formales vs la cultura operativa</h3>
+<p>Accenture comunica valores de integridad, stewardship, respeto, etc. Y en gran medida son genuinos. Pero la cultura operativa — la que determina qué se premia y qué se penaliza en el día a día — tiene matices que ningún deck de onboarding menciona.</p>
+
+<div class="fact-box"><div class="fact-num">Lo que realmente se premia</div><div class="fact-text">Visibilidad. En una firma de 700.000 personas, la invisibilidad es el mayor riesgo de carrera. Se premia a quien presenta en reuniones con liderazgo, a quien aparece en propuestas, a quien lleva buenas noticias del cliente. El trabajo excelente que nadie ve tiene menos valor que el trabajo bueno que todos ven. Esta no es una crítica — es una descripción de cómo funciona cualquier organización grande.</div></div>
+
+<div class="fact-box"><div class="fact-num">La cultura del "yes"</div><div class="fact-text">En consulting existe una presión cultural implícita hacia decir que sí al cliente. "El cliente siempre tiene razón" puede llevar a comprometer plazos irreales, scope imposible o soluciones subóptimas. Los líderes más respetados son los que saben decir que no al cliente de forma que el cliente lo perciba como un favor — "te estoy cuidando diciéndote esto". Esa habilidad es rara y muy valorada.</div></div>
+
+<div class="fact-box"><div class="fact-num">La presión del billable time</div><div class="fact-text">Cada hora de un consultor tiene un valor. Cuando alguien está en el bench, hay presión para que esté en algún proyecto rápido. Esto a veces lleva a que las personas sean asignadas a proyectos que no son ideales para su carrera solo para mantener la utilización. Entender esto ayuda a ser más proactivo en la gestión de la propia asignación — no esperá que staffing te encuentre el proyecto perfecto.</div></div>
+
+<h3>Las prácticas (practices) — el sistema de identidad</h3>
+<p>Dentro de Accenture, la lealtad primaria es a la practice (por ejemplo: Accenture Technology, Accenture Strategy, o una sub-practice como AI & Data). La practice es tu "casa" — define quién es tu carrer counselor, con qué proyectos te contactan, a qué capacitaciones tenés acceso, y cómo te evalúan.</p>
+
+<h3>El career counselor — la relación más importante</h3>
+<p>Cada persona en Accenture tiene un career counselor asignado — generalmente alguien dos o tres niveles arriba en la misma practice. El career counselor:</p>
+<ul>
+<li>Aboga por vos en las revisiones de talento</li>
+<li>Te ayuda a navegar oportunidades de carrera</li>
+<li>Te da feedback honesto sobre tu performance</li>
+<li>Puede ser (o no) tu sponsor real</li>
+</ul>
+<div class="callout teal"><strong>Lo que pocos saben del career counselor</strong>El career counselor no te es asignado al azar — o al menos, no debería elegirse por azar. La persona más útil como career counselor es alguien que: te conoce por haber trabajado con vos, tiene influencia en las decisiones de talento de tu practice, y está genuinamente interesado en tu desarrollo. Podés solicitar cambios de career counselor — y en ciertos momentos tiene mucho sentido hacerlo estratégicamente.</div>`
+      },
+    ]
+  },
+  {
+    id:'trabajar-con', emoji:'🤝', title:'Trabajar con el Management',
+    desc:'Cómo relacionarse, comunicarse y ganar visibilidad con los niveles superiores',
+    topics:[
+      {
+        id:'visibilidad', title:'Ganar Visibilidad y Construir Relaciones', subtitle:'Lo que diferencia a quienes suben de quienes se quedan',
+        tag:'Navegación', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>El principio de la visibilidad selectiva</h3>
+<p>No se trata de estar en todas partes — se trata de estar en los lugares correctos. Un Analyst que aparece en la presentación al Director con un análisis sólido tiene más visibilidad útil que uno que asiste a todas las all-hands pero nunca interactúa con el liderazgo.</p>
+
+<h3>Cómo relacionarse con tu Manager</h3>
+<ul>
+<li><strong>Nunca llevés problemas solos:</strong> llevá el problema Y tu propuesta de solución. "Tengo un problema" es una carga. "Tengo un problema y tres opciones para resolverlo, ¿cuál preferís?" es una colaboración.</li>
+<li><strong>Hacé visible tu trabajo antes de que te lo pidan:</strong> un update proactivo de "terminé X, empiezo Y, el riesgo es Z" es infinitamente mejor que esperar a que te pregunten cómo va.</li>
+<li><strong>Pedí feedback específico:</strong> no "¿cómo me fue?" sino "¿qué hubiera cambiado en la forma en que preparé esta presentación?"</li>
+<li><strong>Protegé el tiempo de tu Manager:</strong> si podés resolver algo solo, resolvelo. Escalar todo es una señal de inmadurez profesional.</li>
+</ul>
+
+<h3>Cómo relacionarse con el Director / Senior Manager</h3>
+<div class="insight"><div class="insight-label">Lo que le importa a un Director</div><div class="insight-text">Al Director no le importan los detalles técnicos de cómo hiciste el análisis. Le importan tres cosas: (1) el cliente está contento, (2) el proyecto avanza según el plan, (3) hay oportunidades de crecer el negocio. Si tenés algo que contribuye a alguno de esos tres puntos, te va a escuchar. Si no, no desperdicies su tiempo.</div></div>
+
+<p>Cuando interactuás con un Director:</p>
+<ul>
+<li><strong>Síntesis primero:</strong> comenzá siempre con la conclusión, no con el proceso</li>
+<li><strong>Tené una sola pregunta preparada:</strong> si podés hacerle una pregunta en el pasillo, que sea la más importante — no una lista</li>
+<li><strong>Hacé seguimiento de sus intereses:</strong> si el Director mencionó que le importa la experiencia del cliente en mobile, y encontrás algo relevante, mandáselo con un "pensé en esto dado lo que mencionaste"</li>
+<li><strong>Nunca lo sorprendas negativamente:</strong> las malas noticias deben llegar antes de que las escuche de otra fuente</li>
+</ul>
+
+<h3>El error más frecuente de los niveles medios</h3>
+<div class="callout highlight"><strong>Esperar que te descubran</strong>En Accenture —como en cualquier organización grande— el talento no se descubre solo. La gente que asciende rápido no es necesariamente la más talentosa: es la más visible. Si hacés un análisis brillante y lo mandás por mail al Manager que lo presenta al Director sin mencionar tu nombre, habrás trabajado para el Manager. Si el mismo análisis lo presentás vos directamente ante el Director, tenés visibilidad. La diferencia entre los dos escenarios no es el trabajo — es quién lo presenta.</div>
+
+<h3>Construir tu red interna</h3>
+<p>En una firma de 700K personas, la red interna es un activo enorme. Estrategias concretas:</p>
+<ul>
+<li><strong>Conectar con pares de otras practices:</strong> cuando necesitás expertise que no tenés, conocer al referente en otra área te hace más valioso para tu proyecto</li>
+<li><strong>Participar en iniciativas internas:</strong> un Innovation Challenge, un grupo de trabajo de AI, un CoE — son oportunidades de conocer liderazgo fuera de tu cuenta</li>
+<li><strong>Ayudar a otros sin agenda inmediata:</strong> las mejores conexiones vienen de haber ayudado a alguien en el pasado sin pedir nada a cambio</li>
+<li><strong>LinkedIn interno (Viva Engage / Yammer):</strong> subestimado — los líderes ven quién publica contenido de valor en las plataformas internas</li>
+</ul>`
+      },
+      {
+        id:'reuniones-managers', title:'Cómo Leer una Reunión con Management', subtitle:'El lenguaje no dicho de los directivos en consulting',
+        tag:'Navegación', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>Lo que los managers dicen vs lo que quieren decir</h3>
+<p>Los ejecutivos de consulting tienen un lenguaje propio. Aprender a decodificarlo evita malentendidos y te permite responder de forma más efectiva.</p>
+
+<table class="data-table">
+<tr><th>Lo que dice</th><th>Lo que significa</th><th>Cómo responder</th></tr>
+<tr><td>"Interesante enfoque"</td><td>No estoy convencido — me parece incompleto o incorrecto</td><td>Preguntá qué mejoraría. No te quedes con el "interesante".</td></tr>
+<tr><td>"¿Podemos alinearnos offline?"</td><td>Hay un problema que no quiero discutir frente a todos</td><td>Agendá pronto. Es urgente aunque suene tranquilo.</td></tr>
+<tr><td>"El cliente está un poco preocupado"</td><td>El cliente está muy enojado o frustrado</td><td>Tomarlo en serio de inmediato. El "un poco" es eufemismo.</td></tr>
+<tr><td>"¿Podemos acelerar esto?"</td><td>Esto iba para ayer. Hay una presión externa que no me está contando.</td><td>Preguntá qué fecha específica necesitan y por qué.</td></tr>
+<tr><td>"Buen trabajo en general"</td><td>Hay algo específico que no está bien — buscá el "pero"</td><td>Preguntá: "¿Hay algo que hubieras hecho diferente?"</td></tr>
+<tr><td>"Esto está casi listo"</td><td>Esto necesita trabajo significativo</td><td>Pedí feedback específico punto por punto.</td></tr>
+<tr><td>"¿Qué pensás vos?"</td><td>Tengo una opinión formada y quiero saber si coincidís</td><td>Respondé con tu opinión real. Si diferís, explicá por qué — no cedas solo para agradar.</td></tr>
+</table>
+
+<h3>Las señales de que tu proyecto está en riesgo</h3>
+<ul>
+<li><strong>El cliente cancela o pospone reuniones de status repetidamente:</strong> puede significar pérdida de interés o que hay un problema político interno</li>
+<li><strong>El Director empieza a asistir a reuniones operativas:</strong> algo le preocupa y quiere ver de cerca</li>
+<li><strong>El cliente empieza a incluir gente nueva en las reuniones:</strong> están trayendo a alguien para que evalúe el proyecto — quizás para reemplazar a Accenture</li>
+<li><strong>Las preguntas del cliente se vuelven más detalladas y técnicas:</strong> están perdiendo confianza en el equipo y quieren verificar</li>
+</ul>
+
+<div class="callout primary"><strong>La regla del no-surprise</strong>El principio más importante en consulting es "no surprises" — ni para arriba ni para abajo. Tu Manager nunca debería enterarse de un problema en el proyecto antes que vos se lo digas. Tu Director nunca debería enterarse de un problema del cliente antes que tu Manager. El que primero lleva la mala noticia controla el relato. El que sorprende negativamente pierde credibilidad.</div>`
+      },
+    ]
+  },
+  {
+    id:'historia', emoji:'📜', title:'Historia y Contexto',
+    desc:'El origen de Accenture, la industria del consulting y su evolución',
+    topics:[
+      {
+        id:'historia-consulting', title:'Historia de Accenture y el Consulting', subtitle:'De Arthur Andersen al mayor empleador del mundo',
+        tag:'Historia', difficulty:'Pro', tagColor:'orange',
+        body:`
+<h3>El origen — Arthur Andersen</h3>
+<div class="fact-box"><div class="fact-num">1954 — El primer gran proyecto de IT consulting</div><div class="fact-text">Arthur Andersen (la firma de auditoría) instala el primer sistema de procesamiento de datos por computadora para General Electric en Louisville, Kentucky. Es el proyecto que marca el nacimiento del IT consulting moderno. La división tecnológica de Arthur Andersen crece hasta volverse más grande que la división de auditoría.</div></div>
+
+<table class="data-table">
+<tr><th>Año</th><th>Hito</th></tr>
+<tr><td>1913</td><td>Arthur Andersen funda su firma de contabilidad en Chicago</td></tr>
+<tr><td>1954</td><td>Primer proyecto de IT consulting para GE — nace la división tecnológica</td></tr>
+<tr><td>1989</td><td>La división tecnológica se reorganiza como "Andersen Consulting" — separación interna de la auditoría</td></tr>
+<tr><td>1997</td><td>Conflicto legal entre Andersen Consulting y Arthur Andersen — pelea por revenue compartido</td></tr>
+<tr><td>2000</td><td>El arbitraje internacional falla a favor de Andersen Consulting — debe cambiar su nombre</td></tr>
+<tr><td>2001</td><td>Andersen Consulting se convierte en <strong>Accenture</strong>. Sale a bolsa (NYSE: ACN) el 19 de julio — el IPO más grande de la historia hasta ese momento</td></tr>
+<tr><td>2002</td><td>Arthur Andersen colapsa por el escándalo Enron — Accenture ya estaba separada y sobrevive</td></tr>
+<tr><td>2011</td><td>Accenture supera los 200.000 empleados globales</td></tr>
+<tr><td>2019</td><td>Julie Sweet se convierte en CEO — primera mujer en liderar la firma</td></tr>
+<tr><td>2022</td><td>Accenture supera los 700.000 empleados — el mayor empleador privado del mundo por headcount</td></tr>
+<tr><td>2023</td><td>Accenture anuncia la mayor restructuring de su historia: 19.000 despidos (2,5% del headcount) — primer gran ajuste post-COVID</td></tr>
+</table>
+
+<h3>La industria del consulting — números que sorprenden</h3>
+<div class="fact-box"><div class="fact-num">El mercado global de consulting — $250B+/año</div><div class="fact-text">La industria del consulting de management e IT mueve más de $250B anuales globalmente. Las cuatro grandes firmas (Accenture, Deloitte, IBM Consulting, Capgemini) representan ~40% del mercado. McKinsey, BCG y Bain (las "MBB") representan el segmento de estrategia pura — mayor margen, menor volumen.</div></div>
+
+<div class="fact-box"><div class="fact-num">El modelo "Big 4" vs "MBB"</div><div class="fact-text">Las firmas de consulting se dividen informalmente en dos categorías: MBB (McKinsey, Boston Consulting Group, Bain) — pura estrategia, proyectos cortos, tarifas altísimas, clientes C-level, analistas de MBA; y las "Big 4 de consulting" (Accenture, Deloitte, KPMG Advisory, PwC Consulting) — más volumen, implementación además de estrategia, proyectos largos, base técnica más amplia. Accenture tiene la particularidad de competir en ambos espacios con su división Strategy & Consulting y su volumen de Technology.</div></div>
+
+<h3>Por qué Accenture domina el mercado de IT consulting</h3>
+<p>Tres razones estructurales:</p>
+<ul>
+<li><strong>Escala y geografía:</strong> presencia en 120+ países con capacidad local. Un banco global puede contratar a Accenture una vez y tener delivery en 50 países bajo un solo paraguas contractual.</li>
+<li><strong>Alianzas con los grandes vendors:</strong> Accenture es el mayor partner de SAP, de Salesforce, de Microsoft, de AWS y de Google Cloud simultáneamente. Cuando uno de esos vendors gana un deal grande, Accenture está en la mesa para implementar.</li>
+<li><strong>Centers of Excellence globales (India, Filipinas, Europa del Este):</strong> la capacidad de entregar trabajo de calidad desde centros de bajo costo permite competir en precio sin sacrificar margen en los mercados desarrollados.</li>
+</ul>`
+      },
+    ]
+  },
+];
+
+// ── State ──
+let currentView='home',currentModule=null,currentTopic=null;
+let readTopics=new Set(JSON.parse(localStorage.getItem('leadlab_read')||'[]'));
+function saveRead(){localStorage.setItem('leadlab_read',JSON.stringify([...readTopics]));}
+function markRead(id){readTopics.add(id);saveRead();updateProgress();renderSideNav();}
+function allTopics(){return MODULES.flatMap(m=>m.topics);}
+function updateProgress(){
+  const total=allTopics().length,done=readTopics.size;
+  document.getElementById('progFill').style.width=(done/total*100)+'%';
+  document.getElementById('progText').textContent=done+' / '+total;
+}
+function renderSideNav(){
+  const nav=document.getElementById('sideNav');
+  nav.innerHTML=MODULES.map(m=>`
+    <div class="nav-label">${m.emoji} ${m.title}</div>
+    ${m.topics.map(t=>`
+      <div class="nav-item ${currentTopic===t.id?'active':''}" onclick="showTopic('${m.id}','${t.id}')">
+        <span class="nav-icon">${readTopics.has(t.id)?'✓':''}</span>${t.title}
+      </div>`).join('')}`).join('');
+}
+function showHome(){
+  currentView='home';currentModule=null;currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="home">
+      <div class="home-eyebrow">Management · Consulting · Accenture · Wiki Pro</div>
+      <h1 class="home-title">Lead·<em>Lab</em></h1>
+      <p class="home-desc">La jerarquía de Accenture explicada sin filtros. Qué hacen realmente los que están arriba, cómo funciona el negocio, y cómo proyectar tu carrera desde donde estás.</p>
+      <div class="module-grid">
+        ${MODULES.map(m=>{
+          const done=m.topics.filter(t=>readTopics.has(t.id)).length;
+          return`<div class="module-card" data-mod="${m.id}" onclick="showModuleList('${m.id}')">
+            <div class="mc-arrow">→</div>
+            <div class="mc-emoji">${m.emoji}</div>
+            <div class="mc-title">${m.title}</div>
+            <div class="mc-desc">${m.desc}</div>
+            <div class="mc-count">${done}/${m.topics.length} temas leídos</div>
+          </div>`;}).join('')}
+      </div>
+    </div>`;
+  updateProgress();
+}
+function showModuleList(moduleId){
+  const m=MODULES.find(x=>x.id===moduleId);if(!m)return;
+  currentView='module';currentModule=moduleId;currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="topic-list-view">
+      <div class="art-breadcrumb"><span onclick="showHome()">Inicio</span><span class="sep">›</span><span>${m.emoji} ${m.title}</span></div>
+      <div class="tl-header"><div class="tl-title">${m.emoji} ${m.title}</div><div class="tl-desc">${m.desc} · ${m.topics.length} tema${m.topics.length!==1?'s':''}</div></div>
+      <div class="topic-rows">
+        ${m.topics.map(t=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${readTopics.has(t.id)?'✅':'📄'}</div>
+            <div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${t.subtitle}</div></div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+function showTopic(moduleId,topicId){
+  const m=MODULES.find(x=>x.id===moduleId);
+  const t=m?.topics.find(x=>x.id===topicId);
+  if(!t)return;
+  currentView='topic';currentModule=moduleId;currentTopic=topicId;
+  markRead(topicId);renderSideNav();
+  const allT=m.topics,idx=allT.indexOf(t);
+  const prev=allT[idx-1],next=allT[idx+1];
+  document.getElementById('main').innerHTML=`
+    <div class="article">
+      <div class="art-breadcrumb">
+        <span onclick="showHome()">Inicio</span><span class="sep">›</span>
+        <span onclick="showModuleList('${m.id}')">${m.emoji} ${m.title}</span>
+        <span class="sep">›</span><span>${t.title}</span>
+      </div>
+      <div class="art-eyebrow">${t.tag}</div>
+      <h1 class="art-title">${t.title}</h1>
+      <p class="art-subtitle">${t.subtitle}</p>
+      <div class="art-meta">
+        <span class="art-tag ${t.tagColor||'amber'}">${t.tag}</span>
+        <span class="art-tag">${t.difficulty}</span>
+        <span class="art-tag green">✓ Leído</span>
+      </div>
+      <div class="art-body">${t.body}</div>
+      <div class="art-nav">
+        ${prev?`<button class="art-nav-btn" onclick="showTopic('${m.id}','${prev.id}')">← ${prev.title}</button>`:'<div></div>'}
+        ${next?`<button class="art-nav-btn right" onclick="showTopic('${m.id}','${next.id}')">${next.title} →</button>`:'<div></div>'}
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+function handleSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){showHome();return;}
+  const results=[];
+  MODULES.forEach(m=>m.topics.forEach(t=>{
+    if(t.title.toLowerCase().includes(q)||t.subtitle.toLowerCase().includes(q)||t.body.toLowerCase().includes(q)||t.tag.toLowerCase().includes(q))
+      results.push({m,t});
+  }));
+  document.getElementById('main').innerHTML=`
+    <div class="search-results">
+      <div class="sr-title">${results.length} resultado${results.length!==1?'s':''}</div>
+      <div class="sr-sub">Búsqueda: "${q}"</div>
+      <div class="topic-rows">
+        ${results.length?results.map(({m,t})=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${m.emoji}</div>
+            <div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${m.title} · ${t.subtitle}</div></div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')
+        :'<div style="color:var(--text3);padding:40px 0;text-align:center;font-size:14px;">Sin resultados. Probá con otro término.</div>'}
+      </div>
+    </div>`;
+}
+showHome();
+
+
+// ── Mobile sidebar + theme toggle ──
+(function(){
+  const isMobile = () => window.innerWidth <= 768;
+  const saved = localStorage.getItem('kos_theme') || 'night';
+  document.documentElement.setAttribute('data-theme', saved);
+
+  // Build mobile header
+  function buildMobileHeader(){
+    if(document.querySelector('.mobile-header')) return;
+    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+    const hdr = document.createElement('div');
+    hdr.className = 'mobile-header';
+    hdr.innerHTML = `
+      <div class="mobile-logo">${logo}</div>
+      <div class="mobile-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
+          ${saved==='day'?'🌙':'☀️'}
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      </div>`;
+    document.body.prepend(hdr);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = closeSidebar;
+    document.body.appendChild(overlay);
+  }
+
+  // Desktop theme button
+  function buildDesktopBtn(){
+    if(document.querySelector('.desktop-theme-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'desktop-theme-btn';
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.onclick = toggleTheme;
+    document.body.appendChild(btn);
+  }
+
+  window.toggleSidebar = function(){
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.querySelector('.sidebar-overlay')?.classList.toggle('show');
+  };
+  window.closeSidebar = function(){
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+  };
+  window.toggleTheme = function(){
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='day' ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kos_theme', next);
+    // Update button labels
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+  };
+
+  // Auto-close sidebar on nav item click (mobile)
+  document.addEventListener('click', e => {
+    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+  });
+
+  buildMobileHeader();
+  buildDesktopBtn();
+  window.addEventListener('resize', ()=>{
+    buildMobileHeader();
+    buildDesktopBtn();
+  });
+})();
+
+</script>
+</body>
+</html>

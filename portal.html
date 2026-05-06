@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge·OS · Tu Base de Conocimiento</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap');
+:root{
+  --bg:#070b14;--bg2:#0f1628;--bg3:#172035;--bg4:#1f2a4a;
+  --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.20);
+  --text:#f0f4ff;--text2:#a0aac4;--text3:#525d80;
+  --primary:#5b9fff;--secondary:#38e8ff;--accent:#a374ff;--highlight:#ff80cc;
+  --green:#5fef8e;--amber:#ffc93a;--orange:#ff9f52;--teal:#40f0d8;--red:#ff5252;
+  --mono:'DM Mono',monospace;--serif:'Playfair Display',serif;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+
+/* Canvas layers */
+#starfield,#geobg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 20%,rgba(91,159,255,0.08),transparent 60%),
+    radial-gradient(ellipse 50% 60% at 90% 70%,rgba(163,116,255,0.08),transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 5%,rgba(56,232,255,0.05),transparent 50%),
+    radial-gradient(ellipse 40% 40% at 80% 10%,rgba(255,128,204,0.04),transparent 50%);}
+
+/* Layout */
+.page{position:relative;z-index:1;}
+
+/* ── Hero ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(163,116,255,0.12);border:1px solid rgba(163,116,255,0.3);border-radius:20px;padding:6px 16px;font-size:12px;font-family:var(--mono);color:var(--accent);margin-bottom:28px;letter-spacing:.08em;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:var(--serif);font-size:clamp(42px,7vw,80px);font-weight:400;line-height:1.05;letter-spacing:-2px;margin-bottom:20px;max-width:800px;}
+.hero h1 .line1{display:block;color:var(--text);}
+.hero h1 .line2{display:block;background:linear-gradient(135deg,var(--secondary),var(--accent),var(--highlight));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-desc{font-size:18px;color:var(--text2);max-width:520px;line-height:1.7;margin-bottom:48px;}
+.hero-stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-bottom:56px;}
+.stat{text-align:center;}
+.stat-num{font-family:var(--mono);font-size:32px;font-weight:400;background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.stat-label{font-size:12px;color:var(--text3);font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:6px;}
+.hero-scroll{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text3);font-size:12px;font-family:var(--mono);cursor:pointer;transition:color .2s;animation:bounce 2s infinite;}
+.hero-scroll:hover{color:var(--text2);}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.scroll-arrow{font-size:20px;}
+
+/* ── Section header ── */
+.section{padding:80px 24px;}
+.section-inner{max-width:1100px;margin:0 auto;}
+.section-head{text-align:center;margin-bottom:56px;}
+.section-eyebrow{font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px;}
+.section-title{font-family:var(--serif);font-size:clamp(28px,4vw,44px);font-weight:400;letter-spacing:-.5px;margin-bottom:12px;}
+.section-title em{font-style:italic;background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-desc{font-size:16px;color:var(--text2);max-width:480px;margin:0 auto;}
+
+/* ── Wiki grid ── */
+.wiki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+
+.wiki-card{
+  background:rgba(10,14,28,0.80);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:28px;
+  cursor:pointer;
+  transition:all .3s ease;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  text-decoration:none;
+}
+.wiki-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  transition:opacity .3s;pointer-events:none;
+  background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,0.025));
+}
+.wiki-card:hover::before{opacity:1;}
+.wiki-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--card-color, var(--accent)),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.wiki-card:hover::after{opacity:1;}
+.wiki-card:hover{transform:translateY(-6px);border-color:var(--card-border, rgba(163,116,255,0.35));box-shadow:0 12px 40px var(--card-shadow, rgba(163,116,255,0.12));}
+
+/* Card color variants */
+
+.wiki-card[data-wiki="eng"]{--card-color:rgba(255,128,204,1);--card-border:rgba(255,128,204,0.35);--card-shadow:rgba(255,128,204,0.12);}
+.wiki-card[data-wiki="phys"]{--card-color:rgba(64,240,216,1);--card-border:rgba(64,240,216,0.35);--card-shadow:rgba(64,240,216,0.12);}
+.wiki-card[data-wiki="math"]{--card-color:rgba(95,239,142,1);--card-border:rgba(95,239,142,0.35);--card-shadow:rgba(95,239,142,0.12);}
+.wiki-card[data-wiki="astro"]{--card-color:rgba(56,232,255,1);--card-border:rgba(56,232,255,0.35);--card-shadow:rgba(56,232,255,0.12);}
+.wiki-card[data-wiki="qa"]{--card-color:rgba(56,232,255,1);--card-border:rgba(56,232,255,0.3);--card-shadow:rgba(56,232,255,0.1);}
+.wiki-card[data-wiki="dev"]{--card-color:rgba(91,159,255,1);--card-border:rgba(91,159,255,0.35);--card-shadow:rgba(91,159,255,0.12);}
+.wiki-card[data-wiki="net"]{--card-color:rgba(56,232,255,1);--card-border:rgba(56,232,255,0.35);--card-shadow:rgba(56,232,255,0.12);}
+.wiki-card[data-wiki="cyber"]{--card-color:rgba(0,255,65,1);--card-border:rgba(0,255,65,0.3);--card-shadow:rgba(0,255,65,0.1);}
+.wiki-card[data-wiki="fa"]{--card-color:rgba(255,128,204,1);--card-border:rgba(255,128,204,0.35);--card-shadow:rgba(255,128,204,0.12);}
+.wiki-card[data-wiki="mgmt"]{--card-color:rgba(255,201,58,1);--card-border:rgba(255,201,58,0.35);--card-shadow:rgba(255,201,58,0.12);}
+.wiki-card[data-wiki="ai"]{--card-color:rgba(163,116,255,1);--card-border:rgba(163,116,255,0.4);--card-shadow:rgba(163,116,255,0.15);}
+
+/* Card inner */
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.card-emoji{font-size:32px;line-height:1;}
+.card-arrow{font-size:18px;color:var(--text3);transition:all .3s;}
+.wiki-card:hover .card-arrow{color:var(--text2);transform:translateX(3px) translateY(-3px);}
+.card-title{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin-bottom:6px;letter-spacing:-.2px;}
+.card-sub{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:20px;flex:1;}
+.card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+.card-tag{font-size:10px;font-family:var(--mono);padding:3px 9px;border-radius:4px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);}
+.card-meta{font-size:11px;font-family:var(--mono);color:var(--text3);}
+.card-cta{font-size:12px;font-family:var(--mono);color:var(--text2);display:flex;align-items:center;gap:6px;transition:color .2s;}
+.wiki-card:hover .card-cta{color:var(--text);}
+
+/* ── Dashboard section ── */
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.dash-card{background:rgba(10,14,28,0.75);border:1px solid var(--border);border-radius:16px;padding:24px;transition:all .25s;}
+.dash-card:hover{border-color:var(--border2);}
+.dash-title{font-family:var(--serif);font-size:18px;font-weight:400;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.dash-progress-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.dash-progress-item:last-child{border-bottom:none;}
+.dpi-emoji{font-size:18px;width:24px;flex-shrink:0;}
+.dpi-name{font-size:13px;color:var(--text);flex:1;}
+.dpi-bar-wrap{width:80px;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.dpi-bar{height:100%;border-radius:2px;transition:width .6s ease;}
+.dpi-pct{font-size:11px;font-family:var(--mono);color:var(--text3);width:32px;text-align:right;}
+
+/* Quick links */
+.quick-links{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.quick-link{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.quick-link:hover{border-color:var(--border2);background:var(--bg4);}
+.ql-emoji{font-size:16px;}
+.ql-text{font-size:12px;color:var(--text2);line-height:1.4;}
+.ql-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}
+
+/* ── Tips section ── */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.tip-card{background:rgba(10,14,28,0.75);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.tip-icon{font-size:24px;margin-bottom:10px;}
+.tip-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px;}
+.tip-text{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* ── Footer ── */
+.footer{text-align:center;padding:48px 24px;border-top:1px solid var(--border);}
+.footer-title{font-family:var(--serif);font-size:32px;font-weight:400;margin-bottom:8px;}
+.footer-title em{font-style:italic;background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.footer-sub{font-size:14px;color:var(--text3);font-family:var(--mono);}
+
+/* ── Divider ── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:0 24px;}
+
+/* Responsive */
+@media(max-width:768px){
+  .dashboard-grid{grid-template-columns:1fr;}
+  .hero-stats{gap:24px;}
+  .wiki-grid{grid-template-columns:1fr;}
+}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{position:fixed;top:0;left:0;width:80vw;max-width:300px;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s ease;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .mobile-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,14,28,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:98;backdrop-filter:blur(12px);}
+  .mobile-logo{font-family:var(--serif);font-size:16px;font-weight:400;background:linear-gradient(135deg,var(--primary,#5b9fff),var(--accent,#a374ff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .mobile-actions{display:flex;align-items:center;gap:8px;}
+  .mobile-menu-btn,.theme-toggle-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:16px;color:var(--text);transition:all .2s;}
+  .mobile-menu-btn:hover,.theme-toggle-btn:hover{background:rgba(255,255,255,0.14);}
+  .main{padding:24px 18px 60px;max-width:100%;}
+  .home-title{font-size:34px;}
+  .art-title{font-size:28px;}
+  .art-subtitle{font-size:14px;}
+  .module-grid{grid-template-columns:1fr;}
+  .data-table{font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .formula-box{font-size:11px;padding:12px 14px;overflow-x:auto;}
+  .art-nav{flex-direction:column;gap:10px;}
+  .art-nav-btn{width:100%;text-align:center !important;}
+  .home-stats{flex-direction:column;gap:16px;align-items:center;}
+}
+@media(min-width:769px){
+  .mobile-header{display:none;}
+  .sidebar-overlay{display:none !important;}
+  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
+  .desktop-theme-btn{display:flex;}
+}
+
+/* ── THEME TOGGLE ── */
+.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
+
+/* ── DAY MODE (warm) ── */
+[data-theme="day"]{
+  --bg:#fdf6ed;--bg2:#f5ede0;--bg3:#ede0ce;--bg4:#ddd0bc;
+  --border:rgba(100,70,40,0.12);--border2:rgba(100,70,40,0.22);
+  --text:#2d1f0e;--text2:#6b4f35;--text3:#a8856a;
+  --primary:#1a6bbf;--secondary:#0f7a8c;--accent:#6b35bf;--highlight:#b52e7a;
+  --green:#1a7a3c;--amber:#b87800;--orange:#c4540a;--teal:#0d7a6b;--red:#c0251a;
+}
+[data-theme="day"] body{background:var(--bg);}
+[data-theme="day"] .sidebar{background:rgba(253,246,237,0.95);}
+[data-theme="day"] .formula-box{background:rgba(237,224,206,0.9);color:var(--secondary);border-color:rgba(0,122,140,0.3);}
+[data-theme="day"] .module-card,[data-theme="day"] .topic-row,[data-theme="day"] .wiki-card{background:rgba(245,237,224,0.9);}
+[data-theme="day"] .dash-card,[data-theme="day"] .analogy,[data-theme="day"] .fact-box,[data-theme="day"] .callout{filter:none;}
+[data-theme="day"] #starfield,[data-theme="day"] #geobg,[data-theme="day"] .nebula{opacity:0.15;}
+[data-theme="day"] .art-body p,[data-theme="day"] .art-body li{color:var(--text2);}
+[data-theme="day"] .data-table td{color:var(--text2);}
+[data-theme="day"] .data-table td:first-child{color:var(--text);}
+[data-theme="day"] .nav-item{color:var(--text2);}
+[data-theme="day"] .art-tag{background:rgba(100,70,40,0.08);color:var(--text2);border-color:var(--border);}
+[data-theme="day"] .model-card,[data-theme="day"] .dash-card{background:rgba(237,224,206,0.85);}
+[data-theme="day"] .pc-ctx{background:var(--bg3);color:var(--text2);}
+[data-theme="day"] .pron-card,[data-theme="day"] .dialog,[data-theme="day"] .template-box,[data-theme="day"] .nn-visual{background:var(--bg2);border-color:var(--border);}
+
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="geobg"></canvas>
+<div class="nebula"></div>
+
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-badge"><div class="badge-dot"></div>Knowledge OS · v1.0</div>
+    <h1>
+      <span class="line1">Tu base de</span>
+      <span class="line2">conocimiento personal</span>
+    </h1>
+    <p class="hero-desc">Todas tus wikis en un solo lugar. Astronomía, QA, Desarrollo, Redes, Ciberseguridad, Análisis Funcional, Management e Inteligencia Artificial.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">11</div><div class="stat-label">Wikis</div></div>
+      <div class="stat"><div class="stat-num">80+</div><div class="stat-label">Artículos</div></div>
+      <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Conceptos</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Curiosidad</div></div>
+    </div>
+    <div class="hero-scroll" onclick="document.getElementById('wikis').scrollIntoView({behavior:'smooth'})">
+      <div class="scroll-arrow">↓</div>
+      <span>Explorar wikis</span>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── DASHBOARD ── -->
+  <section class="section" id="dashboard">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="section-eyebrow">Tu progreso</div>
+        <h2 class="section-title">Panel de <em>Control</em></h2>
+        <p class="section-desc">Tu avance en cada wiki y accesos rápidos a los temas más relevantes.</p>
+      </div>
+      <div class="dashboard-grid">
+        <!-- Progress tracker -->
+        <div class="dash-card">
+          <div class="dash-title">📊 Progreso por Wiki</div>
+          <div id="progress-list">
+            <!-- rendered by JS from localStorage -->
+            <div style="color:var(--text3);font-size:13px;font-family:var(--mono);padding:20px 0;text-align:center;">Abrí cada wiki para ver tu progreso aquí</div>
+          </div>
+        </div>
+        <!-- Quick links -->
+        <div class="dash-card">
+          <div class="dash-title">⚡ Accesos rápidos</div>
+          <div class="quick-links">
+            <a class="quick-link" href="astrowiki.html" target="_blank">
+              <span class="ql-emoji">🌌</span>
+              <div class="ql-text"><div class="ql-title">Astronomía</div>Modelos OSI, cosmología</div>
+            </a>
+            <a class="quick-link" href="qawiki.html" target="_blank">
+              <span class="ql-emoji">🧪</span>
+              <div class="ql-text"><div class="ql-title">QA·Lab</div>Testing, IA para QA</div>
+            </a>
+            <a class="quick-link" href="aiwiki.html" target="_blank">
+              <span class="ql-emoji">🤖</span>
+              <div class="ql-text"><div class="ql-title">Neural·Lab</div>LLMs, agentes, DL</div>
+            </a>
+            <a class="quick-link" href="devwiki.html" target="_blank">
+              <span class="ql-emoji">💻</span>
+              <div class="ql-text"><div class="ql-title">Dev·Core</div>Arquitectura, lenguajes</div>
+            </a>
+            <a class="quick-link" href="cyberwiki.html" target="_blank">
+              <span class="ql-emoji">🔐</span>
+              <div class="ql-text"><div class="ql-title">Cipher·Lab</div>Pentest, Red Team</div>
+            </a>
+            <a class="quick-link" href="mgmtwiki.html" target="_blank">
+              <span class="ql-emoji">🏛️</span>
+              <div class="ql-text"><div class="ql-title">Lead·Lab</div>Accenture, carrera</div>
+            </a>
+            <a class="quick-link" href="netwiki.html" target="_blank">
+              <span class="ql-emoji">📡</span>
+              <div class="ql-text"><div class="ql-title">Net·Core</div>Protocolos, cloud</div>
+            </a>
+            <a class="quick-link" href="fawiki.html" target="_blank">
+              <span class="ql-emoji">📋</span>
+              <div class="ql-text"><div class="ql-title">Func·Lab</div>Requisitos, Scrum</div>
+            </a>
+            <a class="quick-link" href="engwiki.html" target="_blank">
+              <span class="ql-emoji">🗣️</span>
+              <div class="ql-text"><div class="ql-title">English·IT</div>Frases, meetings, vocab</div>
+            </a>
+            <a class="quick-link" href="physwiki.html" target="_blank">
+              <span class="ql-emoji">⚛️</span>
+              <div class="ql-text"><div class="ql-title">Physics·Lab</div>Física general e IT</div>
+            </a>
+            <a class="quick-link" href="mathwiki.html" target="_blank">
+              <span class="ql-emoji">∑</span>
+              <div class="ql-text"><div class="ql-title">Math·Lab</div>Álgebra lineal, stats</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── WIKIS GRID ── -->
+  <section class="section" id="wikis">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="section-eyebrow">Biblioteca de conocimiento</div>
+        <h2 class="section-title">Todas las <em>Wikis</em></h2>
+        <p class="section-desc">Hacé click en cualquier wiki para abrirla. Cada una recuerda tu progreso automáticamente.</p>
+      </div>
+      <div class="wiki-grid">
+
+        <!-- IA -->
+        <a class="wiki-card" data-wiki="ai" href="aiwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">🧠</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Neural·Lab</div>
+          <div class="card-sub">Del perceptrón a los agentes autónomos. Fundamentos matemáticos, Machine Learning, Deep Learning, LLMs, agentes, visión computacional, ética y la historia completa del campo.</div>
+          <div class="card-tags">
+            <span class="card-tag">Fundamentos</span>
+            <span class="card-tag">Machine Learning</span>
+            <span class="card-tag">Deep Learning</span>
+            <span class="card-tag">LLMs</span>
+            <span class="card-tag">Agentes</span>
+            <span class="card-tag">Ética</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">8 módulos · 13 artículos</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- QA -->
+        <a class="wiki-card" data-wiki="qa" href="qawiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">🧪</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">QA·Lab</div>
+          <div class="card-sub">Fundamentos de Quality Assurance a nivel pro. Testing types, métricas, diseño de tests, bug reporting, IA para QA, Python/JS/SQL para testing, historia y curiosidades del campo.</div>
+          <div class="card-tags">
+            <span class="card-tag">Testing</span>
+            <span class="card-tag">Automation</span>
+            <span class="card-tag">IA para QA</span>
+            <span class="card-tag">Glosario</span>
+            <span class="card-tag">English</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">6 módulos · Glosario 31 términos</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Ciberseguridad -->
+        <a class="wiki-card" data-wiki="cyber" href="cyberwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">💀</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Cipher·Lab</div>
+          <div class="card-sub">Ciberseguridad ofensiva y defensiva. Kill chain, MITRE ATT&CK, pentest, web hacking, privilege escalation, criptografía, IA en seguridad, arsenal completo y cultura hacker.</div>
+          <div class="card-tags">
+            <span class="card-tag">Pentest</span>
+            <span class="card-tag">Red Team</span>
+            <span class="card-tag">Blue Team</span>
+            <span class="card-tag">IA ofensiva</span>
+            <span class="card-tag">Criptografía</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">8 módulos · Estética Matrix</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Desarrollo -->
+        <a class="wiki-card" data-wiki="dev" href="devwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">💻</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Dev·Core</div>
+          <div class="card-sub">Del transistor al cloud nativo. Arquitectura de computadoras, sistemas operativos, lenguajes de programación, arquitectura de software, design patterns y desarrollo web moderno.</div>
+          <div class="card-tags">
+            <span class="card-tag">Hardware</span>
+            <span class="card-tag">SO</span>
+            <span class="card-tag">Lenguajes</span>
+            <span class="card-tag">Arquitectura</span>
+            <span class="card-tag">Patterns</span>
+            <span class="card-tag">Web</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">7 módulos · 14 artículos</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Redes -->
+        <a class="wiki-card" data-wiki="net" href="netwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">📡</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Net·Core</div>
+          <div class="card-sub">De las capas OSI al cloud networking. Protocolos TCP/UDP/DNS/TLS, infraestructura (switches, routers, VLANs), seguridad de red, VPC cloud, herramientas de diagnóstico e historia.</div>
+          <div class="card-tags">
+            <span class="card-tag">OSI / TCP·IP</span>
+            <span class="card-tag">Protocolos</span>
+            <span class="card-tag">Seguridad</span>
+            <span class="card-tag">Cloud</span>
+            <span class="card-tag">Wireshark</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">7 módulos · 13 artículos</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Análisis Funcional -->
+        <a class="wiki-card" data-wiki="fa" href="fawiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">📋</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Func·Lab</div>
+          <div class="card-sub">El toolkit completo del Analista Funcional. Elicitación, user stories, casos de uso, BPMN, gestión de stakeholders, Scrum, documentación SRS/BRD e IA aplicada al análisis.</div>
+          <div class="card-tags">
+            <span class="card-tag">Elicitación</span>
+            <span class="card-tag">User Stories</span>
+            <span class="card-tag">BPMN</span>
+            <span class="card-tag">Scrum</span>
+            <span class="card-tag">IA para FA</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">8 módulos · Templates incluidos</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Management -->
+        <a class="wiki-card" data-wiki="mgmt" href="mgmtwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">🏛️</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Lead·Lab</div>
+          <div class="card-sub">La jerarquía de Accenture explicada sin filtros. Analyst a Partner, qué hacen realmente, cómo funciona el negocio del consulting, trayectoria de carrera y cómo trabajar con el management.</div>
+          <div class="card-tags">
+            <span class="card-tag">Accenture</span>
+            <span class="card-tag">Carrera</span>
+            <span class="card-tag">Consulting</span>
+            <span class="card-tag">Liderazgo</span>
+            <span class="card-tag">Cultura</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">8 módulos · Sin filtro corporativo</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Astronomía -->
+        <a class="wiki-card" data-wiki="astro" href="astrowiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">🌌</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Cosmopedia</div>
+          <div class="card-sub">Tu wiki del cosmos para el curso de Astronomía General del Planetario Galileo Galilei. El Universo, Sistema Solar, Estrellas, Galaxias, Observación y Conceptos Físicos.</div>
+          <div class="card-tags">
+            <span class="card-tag">Cosmología</span>
+            <span class="card-tag">Sistema Solar</span>
+            <span class="card-tag">Estrellas</span>
+            <span class="card-tag">Observación</span>
+            <span class="card-tag">Física</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">6 módulos · Para el Planetario GGG</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+
+        <!-- Inglés IT -->
+        <a class="wiki-card" data-wiki="eng" href="engwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">🗣️</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">English·IT</div>
+          <div class="card-sub">Del daily stand-up al nivel pro. Frases reales para meetings, Slack, demos con clientes, escritura de Jira y docs, soft skills en inglés y pronunciación de términos técnicos.</div>
+          <div class="card-tags">
+            <span class="card-tag">Stand-ups</span>
+            <span class="card-tag">Meetings</span>
+            <span class="card-tag">Vocabulario técnico</span>
+            <span class="card-tag">Escritura</span>
+            <span class="card-tag">Pronunciación</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">6 módulos · Frases en contexto real</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Física -->
+        <a class="wiki-card" data-wiki="phys" href="physwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">⚛️</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Physics·Lab</div>
+          <div class="card-sub">Mecánica, electromagnetismo, termodinámica, ondas, cuántica y relatividad — con conexiones directas a semiconductores, redes ópticas, hardware, GPS y astronomía.</div>
+          <div class="card-tags">
+            <span class="card-tag">Mecánica</span>
+            <span class="card-tag">EM</span>
+            <span class="card-tag">Cuántica</span>
+            <span class="card-tag">Relatividad</span>
+            <span class="card-tag">Física IT</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">7 módulos · Conexión con IT y astronomía</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+        <!-- Matemáticas -->
+        <a class="wiki-card" data-wiki="math" href="mathwiki.html" target="_blank">
+          <div class="card-header">
+            <div class="card-emoji">∑</div>
+            <div class="card-arrow">↗</div>
+          </div>
+          <div class="card-title">Math·Lab</div>
+          <div class="card-sub">Álgebra, cálculo, probabilidad, álgebra lineal, grafos, lógica y estadística — desde fundamentos hasta aplicaciones directas en IA, algoritmos, machine learning y bases de datos.</div>
+          <div class="card-tags">
+            <span class="card-tag">Álgebra</span>
+            <span class="card-tag">Cálculo</span>
+            <span class="card-tag">Probabilidad</span>
+            <span class="card-tag">Álgebra Lineal</span>
+            <span class="card-tag">Estadística</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-meta">7 módulos · De fundamentos a IA</span>
+            <span class="card-cta">Abrir wiki →</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── TIPS SECTION ── -->
+  <section class="section" id="tips">
+    <div class="section-inner">
+      <div class="section-head">
+        <div class="section-eyebrow">Cómo usar el portal</div>
+        <h2 class="section-title">Sacarle el <em>máximo</em></h2>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-icon">🔍</div>
+          <div class="tip-title">Búsqueda por wiki</div>
+          <div class="tip-text">Cada wiki tiene su propio buscador interno. Buscá un término y te aparece en todos los artículos, el glosario y el inglés técnico simultáneamente.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">💾</div>
+          <div class="tip-title">Progreso automático</div>
+          <div class="tip-text">Cada artículo que abrís se marca como leído automáticamente. El progreso se guarda en tu browser y sobrevive al cerrar las ventanas.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">📱</div>
+          <div class="tip-title">Funciona offline</div>
+          <div class="tip-text">Una vez descargados, los HTMLs funcionan sin conexión a internet. Podés guardarlos en el celular para repasar en cualquier lugar.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">⌨️</div>
+          <div class="tip-title">Shortcut de repaso</div>
+          <div class="tip-text">Abrí cada wiki, buscá el tema que necesitás repasar antes de una reunión o entrevista. El nav lateral siempre muestra en qué artículo estás.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🎯</div>
+          <div class="tip-title">Paleta de colores por dominio</div>
+          <div class="tip-text">Cada wiki tiene su identidad visual propia. Cyan para redes, Matrix para cyber, rosa para FA, ámbar para management. El color te dice en qué dominio estás.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🌙</div>
+          <div class="tip-title">Fondo oscuro con alto contraste</div>
+          <div class="tip-text">Todas las wikis usan la paleta Deep Space Neon con texto #f0f4ff sobre fondo oscuro — optimizada para lectura extendida en ambientes con poca luz.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <h2 class="footer-title">Knowledge·<em>OS</em></h2>
+    <p class="footer-sub">// construido con Claude · 2025 · Alexis Adrian Ibarra</p>
+  </footer>
+
+</div>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');let st=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;st=[];for(let i=0;i<250;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+.1,p:Math.random(),sp:Math.random()*.003+.001});}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);st.forEach(s=>{s.p+=s.sp;if(s.p>1)s.p=0;const a=Math.sin(s.p*Math.PI)*.6+.08;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}
+  addEventListener('resize',resize);resize();draw();
+})();
+
+// Geometric shapes
+(function(){
+  const c=document.getElementById('geobg'),ctx=c.getContext('2d');let W,H,t=0;
+  const P=['rgba(56,232,255,','rgba(163,116,255,','rgba(255,128,204,','rgba(91,159,255,','rgba(95,239,142,','rgba(255,201,58,'];
+  const shapes=[
+    {type:'ring', xp:.03,yp:.08,sz:70,rx:0,  ry:0,  rz:0,  sx:.002,sy:.003,sz2:.001,ci:0,ba:.10},
+    {type:'cube', xp:.95,yp:.06,sz:55,rx:.5, ry:.2, rz:0,  sx:.003,sy:.003,sz2:.004,ci:1,ba:.09},
+    {type:'octa', xp:.97,yp:.50,sz:48,rx:.2, ry:.1, rz:0,  sx:.002,sy:.003,sz2:.003,ci:2,ba:.08},
+    {type:'ring', xp:.90,yp:.88,sz:65,rx:.3, ry:.7, rz:.1, sx:.002,sy:.003,sz2:.002,ci:3,ba:.09},
+    {type:'tetra',xp:.05,yp:.55,sz:50,rx:.6, ry:.3, rz:.5, sx:.004,sy:.002,sz2:.003,ci:4,ba:.08},
+    {type:'cube', xp:.08,yp:.90,sz:42,rx:.1, ry:.5, rz:.2, sx:.003,sy:.004,sz2:.002,ci:5,ba:.08},
+    {type:'tetra',xp:.50,yp:.02,sz:38,rx:.8, ry:.4, rz:.2, sx:.003,sy:.005,sz2:.003,ci:0,ba:.07},
+    {type:'octa', xp:.48,yp:.97,sz:52,rx:.4, ry:.2, rz:.6, sx:.004,sy:.003,sz2:.004,ci:1,ba:.08},
+  ];
+  function resize(){c.width=innerWidth;c.height=innerHeight;W=c.width;H=c.height;}
+  addEventListener('resize',resize);resize();
+  function proj(pts,rx,ry,rz,cx,cy){return pts.map(([x,y,z])=>{let y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);let x2=x*Math.cos(ry)+z1*Math.sin(ry),z2=-x*Math.sin(ry)+z1*Math.cos(ry);let x3=x2*Math.cos(rz)-y1*Math.sin(rz),y3=x2*Math.sin(rz)+y1*Math.cos(rz);const fov=320,dz=fov+z2;return[cx+x3*(fov/dz),cy+y3*(fov/dz),z2];});}
+  function cubePts(s){const h=s/2;return[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];}
+  const cE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  function tetraPts(s){const r=s*.7;return[[0,-r,0],[r*.816,r*.333,0],[-r*.816,r*.333,0],[0,r*.333,-r*.816]];}
+  const tE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  function octaPts(s){const r=s*.6;return[[0,-r,0],[0,r,0],[r,0,0],[-r,0,0],[0,0,r],[0,0,-r]];}
+  const oE=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+  function drawShape(sh){
+    const cx=sh.xp*W,cy=sh.yp*H,col=P[sh.ci];
+    sh.rx+=sh.sx;sh.ry+=sh.sy;sh.rz+=sh.sz2;
+    ctx.save();ctx.lineWidth=1;
+    if(sh.type==='cube'){const pts=proj(cubePts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);cE.forEach(([a,b])=>{const al=sh.ba*(0.4+0.6*Math.max(0,(pts[a][2]+pts[b][2])/2/sh.sz));ctx.strokeStyle=col+al+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='tetra'){const pts=proj(tetraPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);tE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='octa'){const pts=proj(octaPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);oE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='ring'){const ry2=sh.sz*Math.abs(Math.cos(sh.rx+t));ctx.save();ctx.translate(cx,cy);ctx.rotate(sh.rz+t*sh.sz2*10);ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.ellipse(0,0,sh.sz,Math.max(4,ry2),0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    ctx.restore();
+  }
+  function frame(){ctx.clearRect(0,0,W,H);t+=0.006;shapes.forEach(drawShape);requestAnimationFrame(frame);}
+  frame();
+})();
+
+// ── Progress from localStorage ──
+const WIKIS=[
+  {key:'cosmopedia_read', name:'Cosmopedia', emoji:'🌌', total:17, color:'rgba(56,232,255,1)'},
+  {key:'qalab_read',      name:'QA·Lab',     emoji:'🧪', total:8,  color:'rgba(56,232,255,1)'},
+  {key:'devcore_read',    name:'Dev·Core',   emoji:'💻', total:14, color:'rgba(91,159,255,1)'},
+  {key:'netcore_read',    name:'Net·Core',   emoji:'📡', total:13, color:'rgba(56,232,255,1)'},
+  {key:'cipherlab_read',  name:'Cipher·Lab', emoji:'💀', total:10, color:'rgba(0,255,65,1)'},
+  {key:'funclab_read',    name:'Func·Lab',   emoji:'📋', total:11, color:'rgba(255,128,204,1)'},
+  {key:'leadlab_read',    name:'Lead·Lab',   emoji:'🏛️', total:10, color:'rgba(255,201,58,1)'},
+  {key:'engit_read',    name:'English·IT', emoji:'🗣️', total:8,  color:'rgba(255,128,204,1)'},
+  {key:'physlab_read',   name:'Physics·Lab', emoji:'⚛️', total:10, color:'rgba(64,240,216,1)'},
+  {key:'mathlab_read',   name:'Math·Lab',    emoji:'∑',  total:7,  color:'rgba(95,239,142,1)'},
+  {key:'neuralab_read',   name:'Neural·Lab', emoji:'🧠', total:13, color:'rgba(163,116,255,1)'},
+];
+
+function renderProgress(){
+  const container=document.getElementById('progress-list');
+  const items=WIKIS.map(w=>{
+    let done=0;
+    try{const raw=localStorage.getItem(w.key);if(raw)done=JSON.parse(raw).length;}catch(e){}
+    const pct=Math.round((done/w.total)*100);
+    return{...w,done,pct};
+  });
+  const anyProgress=items.some(i=>i.done>0);
+  if(!anyProgress){
+    container.innerHTML=`<div style="color:var(--text3);font-size:13px;font-family:var(--mono);padding:20px 0;text-align:center;line-height:1.8;">Abrí cualquier wiki para<br>ver tu progreso aquí.</div>`;
+    return;
+  }
+  container.innerHTML=items.map(w=>`
+    <div class="dash-progress-item">
+      <span class="dpi-emoji">${w.emoji}</span>
+      <span class="dpi-name">${w.name}</span>
+      <div class="dpi-bar-wrap">
+        <div class="dpi-bar" style="width:${w.pct}%;background:${w.color};"></div>
+      </div>
+      <span class="dpi-pct">${w.pct}%</span>
+    </div>`).join('');
+}
+
+renderProgress();
+
+// Refresh progress when user comes back from a wiki
+window.addEventListener('focus', renderProgress);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderProgress(); });
+
+
+// ── Mobile sidebar + theme toggle ──
+(function(){
+  const isMobile = () => window.innerWidth <= 768;
+  const saved = localStorage.getItem('kos_theme') || 'night';
+  document.documentElement.setAttribute('data-theme', saved);
+
+  // Build mobile header
+  function buildMobileHeader(){
+    if(document.querySelector('.mobile-header')) return;
+    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+    const hdr = document.createElement('div');
+    hdr.className = 'mobile-header';
+    hdr.innerHTML = `
+      <div class="mobile-logo">${logo}</div>
+      <div class="mobile-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
+          ${saved==='day'?'🌙':'☀️'}
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      </div>`;
+    document.body.prepend(hdr);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = closeSidebar;
+    document.body.appendChild(overlay);
+  }
+
+  // Desktop theme button
+  function buildDesktopBtn(){
+    if(document.querySelector('.desktop-theme-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'desktop-theme-btn';
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.onclick = toggleTheme;
+    document.body.appendChild(btn);
+  }
+
+  window.toggleSidebar = function(){
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.querySelector('.sidebar-overlay')?.classList.toggle('show');
+  };
+  window.closeSidebar = function(){
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+  };
+  window.toggleTheme = function(){
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='day' ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kos_theme', next);
+    // Update button labels
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+  };
+
+  // Auto-close sidebar on nav item click (mobile)
+  document.addEventListener('click', e => {
+    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+  });
+
+  buildMobileHeader();
+  buildDesktopBtn();
+  window.addEventListener('resize', ()=>{
+    buildMobileHeader();
+    buildDesktopBtn();
+  });
+})();
+
+</script>
+</body>
+</html>

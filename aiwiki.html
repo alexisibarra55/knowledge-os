@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural·Lab · Wiki de Inteligencia Artificial</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
+:root{
+  --bg:#070b14;--bg2:#0f1628;--bg3:#172035;--bg4:#1f2a4a;
+  --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.20);
+  --text:#f0f4ff;--text2:#a0aac4;--text3:#525d80;
+  --primary:#5b9fff;--secondary:#38e8ff;--accent:#a374ff;--highlight:#ff80cc;
+  --green:#5fef8e;--amber:#ffc93a;--orange:#ff9f52;--teal:#40f0d8;--red:#ff5252;
+  --mono:'DM Mono',monospace;--serif:'Playfair Display',serif;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh;overflow-x:hidden;}
+#starfield,#geobg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 15% 25%,rgba(91,159,255,0.09),transparent 50%),
+             radial-gradient(circle at 85% 65%,rgba(163,116,255,0.09),transparent 50%),
+             radial-gradient(circle at 50% 5%,rgba(56,232,255,0.06),transparent 45%),
+             radial-gradient(circle at 70% 90%,rgba(255,128,204,0.05),transparent 40%);}
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
+
+/* Sidebar */
+.sidebar{border-right:1px solid var(--border);background:rgba(10,14,28,0.88);backdrop-filter:blur(16px);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.sidebar::-webkit-scrollbar{width:2px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.logo{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.logo-name{font-family:var(--serif);font-size:21px;font-weight:400;letter-spacing:-.2px;background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-top:3px;}
+.search-wrap{padding:14px 16px;border-bottom:1px solid var(--border);}
+.search-box{width:100%;background:rgba(15,22,40,0.9);border:1px solid var(--border2);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:all .25s ease-out;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23525d80' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:12px center;}
+.search-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(163,116,255,0.15);}
+.search-box::placeholder{color:var(--text3);}
+.nav-section{padding:6px 0;}
+.nav-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:10px 22px 4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 22px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .25s ease-out;border-left:2px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(163,116,255,0.07);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(163,116,255,0.10);}
+.nav-icon{font-size:13px;width:18px;text-align:center;flex-shrink:0;}
+.progress-wrap{padding:14px 22px;border-top:1px solid var(--border);margin-top:auto;}
+.prog-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;display:flex;justify-content:space-between;}
+.prog-bar{height:2px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s ease;background:linear-gradient(90deg,var(--secondary),var(--accent),var(--highlight));}
+
+/* Main */
+.main{padding:52px 64px 80px;max-width:820px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.home,.article,.topic-list-view,.search-results{animation:fadeUp .35s ease;}
+
+/* Home */
+.home-eyebrow{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.home-title{font-family:var(--serif);font-size:50px;font-weight:400;line-height:1.1;letter-spacing:-.5px;margin-bottom:14px;}
+.home-title em{font-style:italic;background:linear-gradient(135deg,var(--secondary),var(--accent),var(--highlight));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.home-desc{font-size:16px;color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:36px;}
+
+/* Module grid */
+.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px;}
+.module-card{background:rgba(10,14,28,0.75);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:14px;padding:18px 20px;cursor:pointer;transition:all .25s ease-out;position:relative;overflow:hidden;}
+.module-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,0.025));pointer-events:none;}
+.module-card[data-mod="fundamentos"]:hover{border-color:rgba(56,232,255,0.45);box-shadow:0 4px 28px rgba(56,232,255,0.12);transform:translateY(-3px);}
+.module-card[data-mod="ml"]:hover{border-color:rgba(91,159,255,0.45);box-shadow:0 4px 28px rgba(91,159,255,0.12);transform:translateY(-3px);}
+.module-card[data-mod="deep-learning"]:hover{border-color:rgba(163,116,255,0.45);box-shadow:0 4px 28px rgba(163,116,255,0.12);transform:translateY(-3px);}
+.module-card[data-mod="llms"]:hover{border-color:rgba(255,128,204,0.45);box-shadow:0 4px 28px rgba(255,128,204,0.12);transform:translateY(-3px);}
+.module-card[data-mod="agentes"]:hover{border-color:rgba(95,239,142,0.45);box-shadow:0 4px 28px rgba(95,239,142,0.12);transform:translateY(-3px);}
+.module-card[data-mod="vision"]:hover{border-color:rgba(64,240,216,0.45);box-shadow:0 4px 28px rgba(64,240,216,0.12);transform:translateY(-3px);}
+.module-card[data-mod="etica"]:hover{border-color:rgba(255,82,82,0.4);box-shadow:0 4px 28px rgba(255,82,82,0.1);transform:translateY(-3px);}
+.module-card[data-mod="historia"]:hover{border-color:rgba(255,201,58,0.4);box-shadow:0 4px 28px rgba(255,201,58,0.1);transform:translateY(-3px);}
+.module-card:hover .mc-arrow{opacity:1;transform:translateX(0);}
+.mc-emoji{font-size:26px;margin-bottom:10px;}
+.mc-title{font-size:14px;font-weight:500;margin-bottom:4px;}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.mc-count{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:8px;}
+.mc-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%) translateX(4px);opacity:0;transition:all .25s ease-out;color:var(--accent);font-size:16px;}
+
+/* Article */
+.art-breadcrumb{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.art-breadcrumb span{cursor:pointer;transition:color .2s;}
+.art-breadcrumb span:hover{color:var(--accent);}
+.art-breadcrumb .sep{color:var(--text3);}
+.art-eyebrow{font-size:10px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-title{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.3px;margin-bottom:8px;}
+.art-subtitle{font-size:17px;color:var(--text2);font-style:italic;font-family:var(--serif);margin-bottom:28px;line-height:1.5;}
+.art-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.art-tag{font-size:11px;font-family:var(--mono);padding:4px 10px;border-radius:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.art-tag.secondary{background:rgba(56,232,255,0.1);color:var(--secondary);border-color:rgba(56,232,255,0.25);}
+.art-tag.primary{background:rgba(91,159,255,0.1);color:var(--primary);border-color:rgba(91,159,255,0.25);}
+.art-tag.accent{background:rgba(163,116,255,0.1);color:var(--accent);border-color:rgba(163,116,255,0.25);}
+.art-tag.highlight{background:rgba(255,128,204,0.1);color:var(--highlight);border-color:rgba(255,128,204,0.25);}
+.art-tag.green{background:rgba(95,239,142,0.1);color:var(--green);border-color:rgba(95,239,142,0.25);}
+.art-tag.teal{background:rgba(64,240,216,0.1);color:var(--teal);border-color:rgba(64,240,216,0.25);}
+.art-tag.amber{background:rgba(255,201,58,0.1);color:var(--amber);border-color:rgba(255,201,58,0.25);}
+.art-tag.red{background:rgba(255,82,82,0.1);color:var(--red);border-color:rgba(255,82,82,0.25);}
+
+/* Body */
+.art-body{color:var(--text);line-height:1.85;}
+.art-body h3{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin:32px 0 12px;}
+.art-body h4{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);margin:24px 0 8px;background:linear-gradient(135deg,var(--secondary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-body p{margin-bottom:16px;color:var(--text2);}
+.art-body p strong{color:var(--text);font-weight:500;}
+.art-body ul,.art-body ol{margin:0 0 16px 20px;color:var(--text2);}
+.art-body li{margin-bottom:7px;}
+.art-body code{font-family:var(--mono);font-size:13px;background:rgba(56,232,255,0.09);color:var(--secondary);padding:2px 7px;border-radius:4px;border:1px solid rgba(56,232,255,0.18);}
+
+.callout{border-left:2px solid var(--accent);background:rgba(163,116,255,0.08);border-radius:0 10px 10px 0;padding:16px 20px;margin:24px 0;font-size:14px;color:var(--text2);}
+.callout strong{color:var(--accent);display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);}
+.callout.secondary{border-left-color:var(--secondary);background:rgba(56,232,255,0.07);}
+.callout.secondary strong{color:var(--secondary);}
+.callout.primary{border-left-color:var(--primary);background:rgba(91,159,255,0.08);}
+.callout.primary strong{color:var(--primary);}
+.callout.highlight{border-left-color:var(--highlight);background:rgba(255,128,204,0.07);}
+.callout.highlight strong{color:var(--highlight);}
+.callout.green{border-left-color:var(--green);background:rgba(95,239,142,0.07);}
+.callout.green strong{color:var(--green);}
+.callout.amber{border-left-color:var(--amber);background:rgba(255,201,58,0.07);}
+.callout.amber strong{color:var(--amber);}
+.callout.teal{border-left-color:var(--teal);background:rgba(64,240,216,0.07);}
+.callout.teal strong{color:var(--teal);}
+.callout.red{border-left-color:var(--red);background:rgba(255,82,82,0.07);}
+.callout.red strong{color:var(--red);}
+
+.data-table{width:100%;border-collapse:collapse;margin:20px 0 24px;font-size:13px;}
+.data-table th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border2);}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);}
+.data-table td:first-child{color:var(--text);font-weight:500;}
+.data-table tr:hover td{background:rgba(163,116,255,0.04);}
+
+.formula-box{background:rgba(10,14,28,0.95);border:1px solid rgba(56,232,255,0.22);border-radius:10px;padding:16px 20px;margin:20px 0;font-family:var(--mono);font-size:13px;color:var(--secondary);line-height:1.9;white-space:pre-wrap;box-shadow:0 0 24px rgba(56,232,255,0.05) inset;}
+
+.analogy{background:rgba(10,14,28,0.80);backdrop-filter:blur(8px);border:1px solid rgba(163,116,255,0.22);border-radius:14px;padding:20px 24px;margin:24px 0;}
+.analogy-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.analogy-text{font-size:15px;color:var(--text);font-style:italic;font-family:var(--serif);}
+
+.fact-box{background:rgba(163,116,255,0.05);border:1px solid rgba(163,116,255,0.18);border-radius:14px;padding:20px 24px;margin:16px 0;position:relative;overflow:hidden;}
+.fact-box::before{content:'⚡';position:absolute;top:14px;right:18px;font-size:22px;opacity:.2;}
+.fact-num{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.fact-text{font-size:14px;color:var(--text2);line-height:1.65;}
+
+/* Neural network visualizer card */
+.nn-visual{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:24px;margin:24px 0;display:flex;flex-direction:column;gap:12px;}
+.nn-layer{display:flex;align-items:center;gap:12px;}
+.nn-label{font-size:11px;font-family:var(--mono);color:var(--text3);width:100px;flex-shrink:0;text-align:right;}
+.nn-nodes{display:flex;gap:6px;align-items:center;flex:1;}
+.nn-node{width:28px;height:28px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--mono);transition:all .2s;cursor:default;}
+.nn-node:hover{transform:scale(1.15);}
+.nn-arrow{color:var(--text3);font-size:12px;margin:0 4px;}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:0;margin:20px 0;}
+.tl-item{display:flex;gap:20px;position:relative;}
+.tl-item::before{content:'';position:absolute;left:89px;top:28px;bottom:-1px;width:1px;background:var(--border2);}
+.tl-item:last-child::before{display:none;}
+.tl-year{font-family:var(--mono);font-size:12px;color:var(--accent);width:80px;flex-shrink:0;padding-top:6px;text-align:right;}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:9px;flex-shrink:0;box-shadow:0 0 8px rgba(163,116,255,0.5);}
+.tl-content{flex:1;padding-bottom:20px;}
+.tl-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.tl-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+
+/* Model comparison card */
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:20px 0;}
+.model-card{background:rgba(10,14,28,0.75);border:1px solid var(--border);border-radius:12px;padding:16px 18px;transition:all .2s;}
+.model-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.model-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.model-org{font-size:11px;font-family:var(--mono);color:var(--text3);margin-bottom:10px;}
+.model-stat{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid var(--border);}
+.model-stat:last-child{border-bottom:none;}
+.ms-key{color:var(--text3);}
+.ms-val{color:var(--text);font-family:var(--mono);}
+
+/* Nav */
+.art-nav{display:flex;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--border);}
+.art-nav-btn{font-size:13px;color:var(--text2);cursor:pointer;padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;transition:all .25s ease-out;font-family:var(--sans);}
+.art-nav-btn:hover{color:var(--accent);border-color:rgba(163,116,255,0.4);box-shadow:0 0 14px rgba(163,116,255,0.1);}
+.art-nav-btn.right{text-align:right;}
+
+/* Topic list */
+.tl-header{margin-bottom:32px;}
+.tl-title{font-family:var(--serif);font-size:36px;font-weight:400;margin-bottom:8px;}
+.tl-desc{font-size:15px;color:var(--text2);}
+.topic-rows{display:flex;flex-direction:column;gap:8px;}
+.topic-row{display:flex;align-items:flex-start;gap:16px;background:rgba(10,14,28,0.70);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px;padding:18px 22px;cursor:pointer;transition:all .25s ease-out;}
+.topic-row:hover{border-color:rgba(163,116,255,0.35);box-shadow:0 4px 20px rgba(163,116,255,0.08);transform:translateX(4px);}
+.topic-row:hover .tr-arrow{color:var(--accent);}
+.tr-emoji{font-size:22px;flex-shrink:0;margin-top:2px;}
+.tr-body{flex:1;}
+.tr-title{font-size:15px;font-weight:500;margin-bottom:4px;}
+.tr-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tr-arrow{color:var(--text3);font-size:18px;margin-top:2px;transition:all .25s ease-out;}
+.read-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:4px;background:rgba(95,239,142,0.12);color:var(--green);margin-left:auto;flex-shrink:0;}
+.sr-title{font-family:var(--serif);font-size:28px;font-weight:400;margin-bottom:4px;}
+.sr-sub{font-size:13px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{position:fixed;top:0;left:0;width:80vw;max-width:300px;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s ease;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .mobile-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,14,28,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:98;backdrop-filter:blur(12px);}
+  .mobile-logo{font-family:var(--serif);font-size:16px;font-weight:400;background:linear-gradient(135deg,var(--primary,#5b9fff),var(--accent,#a374ff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .mobile-actions{display:flex;align-items:center;gap:8px;}
+  .mobile-menu-btn,.theme-toggle-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:16px;color:var(--text);transition:all .2s;}
+  .mobile-menu-btn:hover,.theme-toggle-btn:hover{background:rgba(255,255,255,0.14);}
+  .main{padding:24px 18px 60px;max-width:100%;}
+  .home-title{font-size:34px;}
+  .art-title{font-size:28px;}
+  .art-subtitle{font-size:14px;}
+  .module-grid{grid-template-columns:1fr;}
+  .data-table{font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .formula-box{font-size:11px;padding:12px 14px;overflow-x:auto;}
+  .art-nav{flex-direction:column;gap:10px;}
+  .art-nav-btn{width:100%;text-align:center !important;}
+  .home-stats{flex-direction:column;gap:16px;align-items:center;}
+}
+@media(min-width:769px){
+  .mobile-header{display:none;}
+  .sidebar-overlay{display:none !important;}
+  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
+  .desktop-theme-btn{display:flex;}
+}
+
+/* ── THEME TOGGLE ── */
+.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
+
+/* ── DAY MODE (warm) ── */
+[data-theme="day"]{
+  --bg:#fdf6ed;--bg2:#f5ede0;--bg3:#ede0ce;--bg4:#ddd0bc;
+  --border:rgba(100,70,40,0.12);--border2:rgba(100,70,40,0.22);
+  --text:#2d1f0e;--text2:#6b4f35;--text3:#a8856a;
+  --primary:#1a6bbf;--secondary:#0f7a8c;--accent:#6b35bf;--highlight:#b52e7a;
+  --green:#1a7a3c;--amber:#b87800;--orange:#c4540a;--teal:#0d7a6b;--red:#c0251a;
+}
+[data-theme="day"] body{background:var(--bg);}
+[data-theme="day"] .sidebar{background:rgba(253,246,237,0.95);}
+[data-theme="day"] .formula-box{background:rgba(237,224,206,0.9);color:var(--secondary);border-color:rgba(0,122,140,0.3);}
+[data-theme="day"] .module-card,[data-theme="day"] .topic-row,[data-theme="day"] .wiki-card{background:rgba(245,237,224,0.9);}
+[data-theme="day"] .dash-card,[data-theme="day"] .analogy,[data-theme="day"] .fact-box,[data-theme="day"] .callout{filter:none;}
+[data-theme="day"] #starfield,[data-theme="day"] #geobg,[data-theme="day"] .nebula{opacity:0.15;}
+[data-theme="day"] .art-body p,[data-theme="day"] .art-body li{color:var(--text2);}
+[data-theme="day"] .data-table td{color:var(--text2);}
+[data-theme="day"] .data-table td:first-child{color:var(--text);}
+[data-theme="day"] .nav-item{color:var(--text2);}
+[data-theme="day"] .art-tag{background:rgba(100,70,40,0.08);color:var(--text2);border-color:var(--border);}
+[data-theme="day"] .model-card,[data-theme="day"] .dash-card{background:rgba(237,224,206,0.85);}
+[data-theme="day"] .pc-ctx{background:var(--bg3);color:var(--text2);}
+[data-theme="day"] .pron-card,[data-theme="day"] .dialog,[data-theme="day"] .template-box,[data-theme="day"] .nn-visual{background:var(--bg2);border-color:var(--border);}
+
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="geobg"></canvas>
+<div class="nebula"></div>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-name">Neural·Lab</div>
+      <div class="logo-sub">Inteligencia Artificial · Wiki Pro</div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-box" type="text" placeholder="Buscar concepto, modelo..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <div class="nav-section" id="sideNav"></div>
+    <div class="progress-wrap">
+      <div class="prog-label"><span>Progreso</span><span id="progText">0 / 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');let st=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;st=[];for(let i=0;i<220;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+.15,p:Math.random(),sp:Math.random()*.003+.001});}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);st.forEach(s=>{s.p+=s.sp;if(s.p>1)s.p=0;const a=Math.sin(s.p*Math.PI)*.6+.1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}
+  addEventListener('resize',resize);resize();draw();
+})();
+
+// Geometric shapes
+(function(){
+  const c=document.getElementById('geobg'),ctx=c.getContext('2d');let W,H,t=0;
+  const P=['rgba(56,232,255,','rgba(163,116,255,','rgba(255,128,204,','rgba(91,159,255,','rgba(95,239,142,','rgba(64,240,216,'];
+  const shapes=[
+    {type:'ring', xp:.07,yp:.13,sz:60,rx:0,  ry:0,  rz:0,  sx:.002,sy:.004,sz2:.002,ci:0,ba:.12},
+    {type:'cube', xp:.90,yp:.09,sz:48,rx:.5, ry:.2, rz:0,  sx:.003,sy:.003,sz2:.005,ci:1,ba:.11},
+    {type:'ring', xp:.82,yp:.82,sz:55,rx:.3, ry:.7, rz:.1, sx:.002,sy:.003,sz2:.003,ci:2,ba:.10},
+    {type:'octa', xp:.10,yp:.82,sz:52,rx:.1, ry:.2, rz:.3, sx:.004,sy:.002,sz2:.004,ci:3,ba:.10},
+    {type:'tetra',xp:.95,yp:.50,sz:40,rx:.2, ry:.1, rz:0,  sx:.002,sy:.003,sz2:.003,ci:4,ba:.09},
+    {type:'cube', xp:.46,yp:.04,sz:36,rx:.8, ry:.4, rz:.2, sx:.003,sy:.005,sz2:.003,ci:5,ba:.09},
+    {type:'ring', xp:.02,yp:.46,sz:44,rx:.6, ry:.3, rz:.5, sx:.005,sy:.002,sz2:.003,ci:0,ba:.08},
+    {type:'octa', xp:.32,yp:.95,sz:50,rx:.1, ry:.5, rz:.2, sx:.003,sy:.004,sz2:.002,ci:1,ba:.09},
+    {type:'tetra',xp:.64,yp:.26,sz:40,rx:.4, ry:.2, rz:.6, sx:.004,sy:.003,sz2:.005,ci:2,ba:.09},
+    {type:'cube', xp:.56,yp:.68,sz:32,rx:.2, ry:.6, rz:.3, sx:.005,sy:.003,sz2:.004,ci:3,ba:.08},
+  ];
+  function resize(){c.width=innerWidth;c.height=innerHeight;W=c.width;H=c.height;}
+  addEventListener('resize',resize);resize();
+  function proj(pts,rx,ry,rz,cx,cy){return pts.map(([x,y,z])=>{let y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);let x2=x*Math.cos(ry)+z1*Math.sin(ry),z2=-x*Math.sin(ry)+z1*Math.cos(ry);let x3=x2*Math.cos(rz)-y1*Math.sin(rz),y3=x2*Math.sin(rz)+y1*Math.cos(rz);const fov=300,dz=fov+z2;return[cx+x3*(fov/dz),cy+y3*(fov/dz),z2];});}
+  function cubePts(s){const h=s/2;return[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];}
+  const cE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  function tetraPts(s){const r=s*.7;return[[0,-r,0],[r*.816,r*.333,0],[-r*.816,r*.333,0],[0,r*.333,-r*.816]];}
+  const tE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  function octaPts(s){const r=s*.6;return[[0,-r,0],[0,r,0],[r,0,0],[-r,0,0],[0,0,r],[0,0,-r]];}
+  const oE=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+  function drawShape(sh){
+    const cx=sh.xp*W,cy=sh.yp*H,col=P[sh.ci];
+    sh.rx+=sh.sx;sh.ry+=sh.sy;sh.rz+=sh.sz2;
+    ctx.save();ctx.lineWidth=1;
+    if(sh.type==='cube'){const pts=proj(cubePts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);cE.forEach(([a,b])=>{const al=sh.ba*(0.4+0.6*Math.max(0,(pts[a][2]+pts[b][2])/2/sh.sz));ctx.strokeStyle=col+al+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='tetra'){const pts=proj(tetraPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);tE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='octa'){const pts=proj(octaPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);oE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});}
+    else if(sh.type==='ring'){const ry2=sh.sz*Math.abs(Math.cos(sh.rx+t));ctx.save();ctx.translate(cx,cy);ctx.rotate(sh.rz+t*sh.sz2*10);ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.ellipse(0,0,sh.sz,Math.max(4,ry2),0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    ctx.restore();
+  }
+  function frame(){ctx.clearRect(0,0,W,H);t+=0.007;shapes.forEach(drawShape);requestAnimationFrame(frame);}
+  frame();
+})();
+
+// ── DATA ──
+const MODULES=[
+  {
+    id:'fundamentos', emoji:'🧠', title:'Fundamentos de IA',
+    desc:'Qué es, qué no es, tipos de IA y el mapa conceptual del campo',
+    topics:[
+      {
+        id:'que-es-ia', title:'¿Qué es la Inteligencia Artificial?', subtitle:'Definiciones, tipos y el mapa conceptual del campo',
+        tag:'Fundamentos', difficulty:'Pro', tagColor:'secondary',
+        body:`
+<h3>La definición que más importa</h3>
+<p>No existe una definición universalmente aceptada de IA. La más útil en la práctica: <strong>sistemas computacionales capaces de realizar tareas que, si las hiciera un humano, requerirían inteligencia</strong>. El problema de esta definición es que "inteligencia" se mueve — lo que antes era IA (ajedrez, reconocimiento óptico de caracteres) hoy es solo software.</p>
+<div class="analogy"><div class="analogy-label">El efecto IA</div><div class="analogy-text">"Tan pronto como una máquina hace algo bien, dejamos de llamarlo inteligencia. Durante décadas dijimos que el ajedrez era la cúspide de la inteligencia humana. Cuando Deep Blue venció a Kasparov en 1997, concluimos que el ajedrez no requería verdadera inteligencia después de todo. La IA es siempre lo que las máquinas aún no pueden hacer." — Larry Tesler</div></div>
+<h3>El mapa del campo</h3>
+<div class="nn-visual">
+  <div style="font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">Jerarquía de subfields</div>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div style="background:rgba(56,232,255,0.08);border:1px solid rgba(56,232,255,0.2);border-radius:8px;padding:12px 16px;">
+      <div style="font-size:13px;font-weight:500;color:var(--secondary);margin-bottom:4px;">Inteligencia Artificial</div>
+      <div style="font-size:12px;color:var(--text2);">El campo más amplio — cualquier técnica que permite a las máquinas imitar la cognición humana</div>
+    </div>
+    <div style="margin-left:20px;background:rgba(91,159,255,0.08);border:1px solid rgba(91,159,255,0.2);border-radius:8px;padding:12px 16px;">
+      <div style="font-size:13px;font-weight:500;color:var(--primary);margin-bottom:4px;">Machine Learning</div>
+      <div style="font-size:12px;color:var(--text2);">Subconjunto de IA — sistemas que aprenden de datos sin ser explícitamente programados para cada tarea</div>
+    </div>
+    <div style="margin-left:40px;background:rgba(163,116,255,0.08);border:1px solid rgba(163,116,255,0.2);border-radius:8px;padding:12px 16px;">
+      <div style="font-size:13px;font-weight:500;color:var(--accent);margin-bottom:4px;">Deep Learning</div>
+      <div style="font-size:12px;color:var(--text2);">Subconjunto de ML — usa redes neuronales artificiales con múltiples capas para aprender representaciones jerárquicas</div>
+    </div>
+    <div style="margin-left:60px;background:rgba(255,128,204,0.08);border:1px solid rgba(255,128,204,0.2);border-radius:8px;padding:12px 16px;">
+      <div style="font-size:13px;font-weight:500;color:var(--highlight);margin-bottom:4px;">Generative AI / Foundation Models</div>
+      <div style="font-size:12px;color:var(--text2);">Subconjunto de DL — modelos entrenados a escala masiva que generan texto, imágenes, código, audio</div>
+    </div>
+  </div>
+</div>
+<h3>Tipos de IA por capacidad</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Descripción</th><th>Estado actual</th><th>Ejemplo</th></tr>
+<tr><td>ANI — Narrow AI</td><td>Excelente en una tarea específica, incapaz en otras</td><td>✅ Existe hoy — todo lo que usamos</td><td>AlphaGo, GPT-4, DALL-E, Siri</td></tr>
+<tr><td>AGI — General AI</td><td>Capacidad cognitiva equivalente a la humana en todas las tareas</td><td>⚠️ No existe — timeline debatido</td><td>HAL 9000, superinteligencia hipotética</td></tr>
+<tr><td>ASI — Superinteligencia</td><td>Supera la cognición humana en todas las dimensiones</td><td>❓ Teórico — "el problema de alineación"</td><td>Concepto de Nick Bostrom</td></tr>
+</table>
+<h3>Las tres eras de la IA</h3>
+<table class="data-table">
+<tr><th>Era</th><th>Período</th><th>Paradigma</th><th>Limitación</th></tr>
+<tr><td>IA simbólica / GOFAI</td><td>1950s–1980s</td><td>Reglas explícitas escritas por humanos — sistemas expertos, lógica formal</td><td>Frágil ante situaciones no previstas. No escala.</td></tr>
+<tr><td>Machine Learning clásico</td><td>1980s–2010s</td><td>Aprendizaje desde datos con features diseñadas por humanos</td><td>Feature engineering manual. Plateau de performance.</td></tr>
+<tr><td>Deep Learning / Foundation Models</td><td>2012–hoy</td><td>Redes neuronales aprenden representaciones automáticamente desde datos crudos a escala masiva</td><td>Datos masivos, compute masivo, interpretabilidad limitada</td></tr>
+</table>`
+      },
+      {
+        id:'matematica-ia', title:'La Matemática detrás de la IA', subtitle:'Álgebra lineal, cálculo, probabilidad — lo que necesitás entender',
+        tag:'Fundamentos', difficulty:'Pro', tagColor:'secondary',
+        body:`
+<h3>Los tres pilares matemáticos</h3>
+<p>No hace falta ser matemático para trabajar con IA — pero entender los conceptos fundamentales permite razonar sobre por qué los modelos funcionan y por qué fallan.</p>
+<h4>1. Álgebra Lineal — la estructura de los datos</h4>
+<p>Todo en ML son operaciones sobre <strong>tensores</strong> (generalizaciones de vectores y matrices). Una imagen de 224×224 píxeles RGB es un tensor de shape (224, 224, 3). Un batch de 32 imágenes es (32, 224, 224, 3). Los pesos de una red neuronal son matrices. El forward pass es una secuencia de multiplicaciones matriciales.</p>
+<div class="formula-box">Operación central del Deep Learning:
+y = Wx + b
+donde:
+  W = matriz de pesos (lo que el modelo aprende)
+  x = vector de input
+  b = vector de bias
+  y = vector de output (antes de la activación)
+
+En una red con 1000 neuronas de input y 512 ocultas:
+W tiene shape (512, 1000) → 512.000 parámetros solo en esa capa</div>
+<h4>2. Cálculo — cómo aprende el modelo</h4>
+<p>El aprendizaje ocurre minimizando una función de pérdida (loss function) mediante <strong>gradiente descendente</strong>. El gradiente dice en qué dirección y cuánto mover cada parámetro para reducir el error.</p>
+<div class="formula-box">Actualización de pesos (Gradient Descent):
+W_nuevo = W_actual − α × ∂L/∂W
+
+donde:
+  α (learning rate) = qué tan grande es el paso
+  ∂L/∂W = gradiente de la pérdida respecto a W
+  (calculado con backpropagation — regla de la cadena aplicada a redes)</div>
+<h4>3. Probabilidad y Estadística — incertidumbre y distribuciones</h4>
+<p>Los modelos de ML son fundamentalmente modelos probabilísticos. Un clasificador no produce "la respuesta correcta" — produce una distribución de probabilidad sobre las posibles respuestas.</p>
+<div class="formula-box">Clasificación con softmax:
+P(clase_i | x) = exp(z_i) / Σ exp(z_j)
+
+Resultado: probabilidades que suman 1
+[0.72, 0.18, 0.07, 0.03] → "gato" con 72% de confianza
+
+Cross-entropy loss — qué tan lejos estamos de la verdad:
+L = -Σ y_i × log(p_i)   (menor es mejor)</div>
+<div class="callout secondary"><strong>¿Por qué importa entender esto?</strong>Un modelo que dice "esto es un contrato de crédito fraudulento con 51% de probabilidad" está tomando una decisión muy distinta a uno que lo dice con 99%. Sin entender la probabilística subyacente, se toman decisiones basadas en el output de los modelos como si fueran certezas binarias — un error frecuente y costoso.</div>`
+      },
+    ]
+  },
+  {
+    id:'ml', emoji:'📊', title:'Machine Learning',
+    desc:'Supervisado, no supervisado, por refuerzo y algoritmos clásicos',
+    topics:[
+      {
+        id:'tipos-ml', title:'Tipos de Machine Learning', subtitle:'Supervisado, no supervisado, por refuerzo y sus variantes',
+        tag:'Machine Learning', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>Aprendizaje supervisado</h3>
+<p>El modelo aprende de ejemplos etiquetados — pares (input, output correcto). Es el tipo más común en producción porque produce modelos predecibles y evaluables.</p>
+<table class="data-table">
+<tr><th>Tarea</th><th>Output</th><th>Ejemplos</th><th>Algoritmos comunes</th></tr>
+<tr><td>Clasificación binaria</td><td>Sí / No</td><td>Spam o no spam, fraude o legítimo</td><td>Logistic Regression, SVM, Random Forest, XGBoost</td></tr>
+<tr><td>Clasificación multiclase</td><td>Una de N clases</td><td>Clasificar imagen en 1000 categorías</td><td>Deep Neural Nets, Random Forest</td></tr>
+<tr><td>Regresión</td><td>Número continuo</td><td>Precio de casa, demanda futura, score</td><td>Linear Regression, Gradient Boosting, Redes neuronales</td></tr>
+<tr><td>Ranking</td><td>Orden de relevancia</td><td>Search engine, recomendaciones</td><td>LambdaRank, BPR</td></tr>
+</table>
+<h3>Aprendizaje no supervisado</h3>
+<p>El modelo aprende estructura en datos sin etiquetas. El objetivo es descubrir patrones, agrupaciones o representaciones latentes.</p>
+<table class="data-table">
+<tr><th>Tarea</th><th>Qué descubre</th><th>Casos de uso</th><th>Algoritmos</th></tr>
+<tr><td>Clustering</td><td>Grupos naturales en los datos</td><td>Segmentación de clientes, detección de anomalías</td><td>K-Means, DBSCAN, GMM</td></tr>
+<tr><td>Reducción de dimensionalidad</td><td>Representaciones comprimidas</td><td>Visualización, preprocessing, compresión</td><td>PCA, t-SNE, UMAP, Autoencoders</td></tr>
+<tr><td>Generación</td><td>La distribución subyacente de los datos</td><td>Generación de imágenes, audio, texto</td><td>VAE, GAN, Diffusion models</td></tr>
+<tr><td>Asociación</td><td>Reglas de co-ocurrencia</td><td>Market basket analysis, recomendaciones</td><td>Apriori, FP-Growth</td></tr>
+</table>
+<h3>Aprendizaje por refuerzo (RL)</h3>
+<p>Un <strong>agente</strong> aprende a tomar decisiones en un <strong>entorno</strong> para maximizar una <strong>recompensa acumulada</strong>. No hay ejemplos — el agente aprende por prueba y error.</p>
+<div class="formula-box">Loop de RL:
+Estado (s) → Agente → Acción (a) → Entorno → Nuevo estado (s') + Recompensa (r)
+                ↑_____________________________|
+
+El agente aprende una política π(a|s): dado el estado s, qué acción tomar.
+El objetivo: maximizar la recompensa total esperada a largo plazo (Return)
+
+Aplicaciones:
+- AlphaGo / AlphaZero (juegos de tablero)
+- RLHF: fine-tuning de LLMs con feedback humano (ChatGPT, Claude)
+- Robótica (Boston Dynamics)
+- Trading algorítmico</div>
+<div class="callout highlight"><strong>RLHF — la técnica que hizo útiles a los LLMs</strong>Reinforcement Learning from Human Feedback es la técnica clave que convirtió modelos de lenguaje crudos (GPT-3) en asistentes útiles (ChatGPT). Humanos califican pares de respuestas → se entrena un modelo de recompensa → se usa RL (PPO) para optimizar el LLM hacia esa recompensa. Sin RLHF, los LLMs eran brillantes completando texto pero malos siguiendo instrucciones.</div>
+<h3>Los algoritmos de ML clásico más usados en producción</h3>
+<table class="data-table">
+<tr><th>Algoritmo</th><th>Fortaleza</th><th>Cuándo usarlo</th></tr>
+<tr><td>Gradient Boosting (XGBoost, LightGBM)</td><td>Top performance en datos tabulares</td><td>Fraude, scoring, predicción estructurada — el rey de Kaggle</td></tr>
+<tr><td>Random Forest</td><td>Robusto, interpretable, sin overfitting fácil</td><td>Baseline sólido, feature importance</td></tr>
+<tr><td>Regresión Logística</td><td>Interpretable, probabilístico, rápido</td><td>Baseline de clasificación, cuando interpretabilidad es crítica</td></tr>
+<tr><td>K-Nearest Neighbors (KNN)</td><td>Simple, no asume distribución</td><td>Recomendación, anomaly detection en dimensiones bajas</td></tr>
+<tr><td>SVM (Support Vector Machine)</td><td>Efectivo en alta dimensión, con kernel trick</td><td>Clasificación de texto, imágenes (superado por DL en escala)</td></tr>
+</table>`
+      },
+      {
+        id:'evaluacion-ml', title:'Evaluación de Modelos', subtitle:'Métricas, bias-variance tradeoff y validación correcta',
+        tag:'Machine Learning', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>El problema central: el overfitting</h3>
+<p>Un modelo que memoriza los datos de entrenamiento en lugar de aprender patrones generalizables. Se manifiesta como alta performance en train y baja performance en datos nuevos.</p>
+<div class="formula-box">Bias-Variance Tradeoff:
+
+Error total = Bias² + Variance + Ruido irreducible
+
+Alto Bias (Underfitting): modelo demasiado simple, no captura el patrón
+Alta Variance (Overfitting): modelo demasiado complejo, memoriza el ruido
+
+Soluciones al overfitting:
+→ Más datos de entrenamiento
+→ Regularización (L1/L2, Dropout en redes neuronales)
+→ Early stopping
+→ Reducir complejidad del modelo
+→ Cross-validation para detectarlo</div>
+<h3>Métricas de clasificación — cuándo usar cuál</h3>
+<table class="data-table">
+<tr><th>Métrica</th><th>Fórmula</th><th>Cuándo priorizar</th></tr>
+<tr><td>Accuracy</td><td>Correctos / Total</td><td>Clases balanceadas. Engañosa en datasets desbalanceados.</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>El costo de los falsos positivos es alto (spam filter → perder emails legítimos)</td></tr>
+<tr><td>Recall (Sensitivity)</td><td>TP / (TP + FN)</td><td>El costo de los falsos negativos es alto (detección de cáncer → no detectar un caso real)</td></tr>
+<tr><td>F1 Score</td><td>2 × (P × R) / (P + R)</td><td>Balance entre precision y recall. Datasets desbalanceados.</td></tr>
+<tr><td>AUC-ROC</td><td>Área bajo la curva ROC</td><td>Medir separabilidad independientemente del threshold</td></tr>
+<tr><td>PR-AUC</td><td>Área bajo curva Precision-Recall</td><td>Datasets muy desbalanceados (fraude, anomalías)</td></tr>
+</table>
+<div class="callout amber"><strong>El error de usar Accuracy en problemas desbalanceados</strong>Si el 99% de las transacciones son legítimas, un modelo que dice "todo es legítimo" tiene 99% de accuracy pero es completamente inútil. Recall en fraudes = 0. Para problemas desbalanceados, siempre usar F1, AUC-ROC o PR-AUC.</div>
+<h3>Validación correcta — el pipeline sin leakage</h3>
+<div class="formula-box">División de datos:
+  Train (70%) → el modelo aprende aquí
+  Validation (15%) → tuning de hiperparámetros y early stopping
+  Test (15%) → evaluación final, se toca UNA SOLA VEZ
+
+Data leakage — el error más costoso:
+  ❌ Normalizar con estadísticas del dataset completo antes de separar
+  ❌ Incluir features del futuro para predecir el presente (en series de tiempo)
+  ❌ Duplicate rows en train y test
+
+Resultado del leakage: performance inflada en evaluación, falla catastrófica en producción</div>`
+      },
+    ]
+  },
+  {
+    id:'deep-learning', emoji:'🔬', title:'Deep Learning',
+    desc:'Redes neuronales, CNNs, RNNs, Transformers y la revolución del DL',
+    topics:[
+      {
+        id:'redes-neuronales', title:'Redes Neuronales Artificiales', subtitle:'Cómo funcionan desde las neuronas hasta las capas',
+        tag:'Deep Learning', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>La neurona artificial</h3>
+<p>Una neurona artificial recibe múltiples inputs, los pondera con pesos, los suma, agrega un bias, y aplica una función de activación para producir un output. Es una abstracción simplificada de la neurona biológica.</p>
+<div class="formula-box">Neurona artificial:
+output = f( Σ(wᵢ × xᵢ) + b )
+
+donde:
+  xᵢ = inputs
+  wᵢ = pesos (lo que se aprende)
+  b = bias
+  f = función de activación (introduce no-linealidad)
+
+Funciones de activación más usadas:
+  ReLU(x) = max(0, x)          → estándar en capas ocultas
+  Sigmoid(x) = 1/(1+e^-x)      → output binario (0 a 1)
+  Softmax(x) = exp(xᵢ)/Σexp(x) → output multiclase
+  GELU(x) ≈ x × Φ(x)           → estándar en Transformers (GPT, BERT)</div>
+<h3>Arquitectura de una red neuronal profunda</h3>
+<div class="nn-visual">
+  <div style="font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">Red neuronal feedforward (MLP)</div>
+  <div class="nn-layer">
+    <div class="nn-label" style="color:var(--secondary)">Input layer</div>
+    <div class="nn-nodes">
+      <div class="nn-node" style="border-color:rgba(56,232,255,0.5);color:var(--secondary)">x₁</div>
+      <div class="nn-node" style="border-color:rgba(56,232,255,0.5);color:var(--secondary)">x₂</div>
+      <div class="nn-node" style="border-color:rgba(56,232,255,0.5);color:var(--secondary)">x₃</div>
+      <div class="nn-node" style="border-color:rgba(56,232,255,0.5);color:var(--secondary)">x₄</div>
+      <div style="color:var(--text3);font-family:var(--mono);font-size:11px;margin-left:4px;">→ features crudas</div>
+    </div>
+  </div>
+  <div class="nn-layer">
+    <div class="nn-label" style="color:var(--accent)">Hidden 1</div>
+    <div class="nn-nodes">
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.5);color:var(--accent)">h</div>
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.5);color:var(--accent)">h</div>
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.5);color:var(--accent)">h</div>
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.5);color:var(--accent)">h</div>
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.5);color:var(--accent)">h</div>
+      <div style="color:var(--text3);font-family:var(--mono);font-size:11px;margin-left:4px;">→ features abstraídas</div>
+    </div>
+  </div>
+  <div class="nn-layer">
+    <div class="nn-label" style="color:var(--accent)">Hidden 2</div>
+    <div class="nn-nodes">
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.4);color:var(--accent)">h</div>
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.4);color:var(--accent)">h</div>
+      <div class="nn-node" style="border-color:rgba(163,116,255,0.4);color:var(--accent)">h</div>
+      <div style="color:var(--text3);font-family:var(--mono);font-size:11px;margin-left:4px;">→ representaciones de alto nivel</div>
+    </div>
+  </div>
+  <div class="nn-layer">
+    <div class="nn-label" style="color:var(--highlight)">Output</div>
+    <div class="nn-nodes">
+      <div class="nn-node" style="border-color:rgba(255,128,204,0.5);color:var(--highlight)">ŷ₁</div>
+      <div class="nn-node" style="border-color:rgba(255,128,204,0.5);color:var(--highlight)">ŷ₂</div>
+      <div style="color:var(--text3);font-family:var(--mono);font-size:11px;margin-left:4px;">→ predicciones</div>
+    </div>
+  </div>
+</div>
+<h3>Las arquitecturas especializadas</h3>
+<table class="data-table">
+<tr><th>Arquitectura</th><th>Diseñada para</th><th>Mecanismo clave</th><th>Ejemplos</th></tr>
+<tr><td>CNN (Convolutional)</td><td>Datos con estructura espacial — imágenes</td><td>Convoluciones que detectan features locales (bordes, texturas, objetos)</td><td>ResNet, EfficientNet, YOLO</td></tr>
+<tr><td>RNN / LSTM / GRU</td><td>Datos secuenciales — texto, audio, series de tiempo</td><td>Estado oculto recurrente que "recuerda" el contexto anterior</td><td>Traducción automática pre-2017</td></tr>
+<tr><td>Transformer</td><td>Secuencias con dependencias largas</td><td>Self-attention: cada token puede atender a todos los demás directamente</td><td>GPT, BERT, T5, Whisper, ViT</td></tr>
+<tr><td>GAN</td><td>Generación de datos realistas</td><td>Generator vs Discriminator en juego adversarial</td><td>StyleGAN, Pix2Pix</td></tr>
+<tr><td>Diffusion Model</td><td>Generación de alta calidad</td><td>Aprende a revertir ruido gaussiano iterativamente</td><td>Stable Diffusion, DALL-E 3, Sora</td></tr>
+<tr><td>Graph Neural Network (GNN)</td><td>Datos en grafos — redes sociales, moléculas</td><td>Message passing entre nodos</td><td>AlphaFold, recomendación en Pinterest</td></tr>
+</table>`
+      },
+      {
+        id:'transformers', title:'La Arquitectura Transformer', subtitle:'El mecanismo de atención que cambió todo — desde 2017',
+        tag:'Deep Learning', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>"Attention is All You Need" — Vaswani et al., 2017</h3>
+<p>El paper más influyente de la última década en IA. Propuso una arquitectura basada enteramente en mecanismos de atención, sin recurrencia ni convolución. Resultó ser la arquitectura que escala mejor con datos y compute — la base de todos los LLMs modernos.</p>
+<h3>Self-Attention — el corazón del Transformer</h3>
+<p>Self-attention permite a cada token en una secuencia "atender" a todos los demás tokens directamente, capturando dependencias de largo alcance sin los problemas de gradientes que tenían las RNNs.</p>
+<div class="formula-box">Self-Attention:
+Attention(Q, K, V) = softmax(QKᵀ / √dₖ) × V
+
+donde para cada token:
+  Q (Query)  = "¿qué estoy buscando?"
+  K (Key)    = "¿qué ofrezco para que me encuentren?"
+  V (Value)  = "si me encontrás, ¿qué información doy?"
+  √dₖ        = factor de escala para estabilizar gradientes
+
+Intuición:
+  La frase "El banco de la plaza" — para decodificar "banco",
+  el modelo atiende fuertemente a "plaza" para resolver la ambigüedad
+  (banco financiero vs banco para sentarse)</div>
+<h3>Multi-head attention</h3>
+<p>En lugar de un solo mecanismo de atención, el Transformer corre <strong>H cabezas de atención en paralelo</strong>, cada una aprendiendo a capturar distintos tipos de relaciones (sintácticas, semánticas, de coreferencia).</p>
+<h3>La arquitectura completa</h3>
+<div class="formula-box">Bloque Transformer (se apila N veces):
+  Input → Multi-Head Self-Attention → Add & Norm
+       → Feed-Forward Network     → Add & Norm
+       → Output
+
+Componentes adicionales:
+  Positional Encoding: informa al modelo el orden de los tokens
+  (Transformers no tienen noción de posición por defecto)
+
+  Layer Normalization: estabiliza el entrenamiento
+  Residual connections: facilitan el flujo del gradiente (x + sublayer(x))</div>
+<div class="callout primary"><strong>¿Por qué el Transformer domina todo?</strong>Tres razones: (1) Escala — su performance mejora casi linealmente con más datos y compute, sin plateaus aparentes. (2) Paralelización — a diferencia de las RNNs, procesa toda la secuencia simultáneamente (ideal para GPUs). (3) Transferibilidad — los pesos preentrenados en texto general funcionan extraordinariamente bien al fine-tunearse en tareas específicas.</div>
+<h3>Variantes de Transformer</h3>
+<table class="data-table">
+<tr><th>Variante</th><th>Diferencia</th><th>Mejor para</th><th>Ejemplos</th></tr>
+<tr><td>Encoder-only</td><td>Solo el encoder — bidireccional</td><td>Clasificación, NER, embeddings</td><td>BERT, RoBERTa, DeBERTa</td></tr>
+<tr><td>Decoder-only</td><td>Solo el decoder — autoregresivo</td><td>Generación de texto</td><td>GPT-4, Llama 3, Claude, Gemini</td></tr>
+<tr><td>Encoder-Decoder</td><td>Ambos — seq2seq</td><td>Traducción, resumen, Q&A</td><td>T5, BART, mT5</td></tr>
+<tr><td>Vision Transformer (ViT)</td><td>Aplica Transformer a parches de imagen</td><td>Computer vision</td><td>ViT, DeiT, SAM</td></tr>
+</table>`
+      },
+    ]
+  },
+  {
+    id:'llms', emoji:'💬', title:'Large Language Models',
+    desc:'Cómo funcionan GPT, Claude, Llama y el ecosistema de LLMs',
+    topics:[
+      {
+        id:'como-funcionan-llms', title:'Cómo Funcionan los LLMs', subtitle:'Pretraining, fine-tuning, RLHF y el proceso de generación',
+        tag:'LLMs', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>La intuición fundamental</h3>
+<p>Un LLM es esencialmente un modelo entrenado para predecir el siguiente token dado el contexto anterior. Esa tarea aparentemente simple, ejecutada a escala masiva sobre billones de tokens de texto, produce un modelo que aprende gramática, hechos, razonamiento, código, y patrones de diálogo como efectos emergentes.</p>
+<div class="formula-box">Objetivo de pretraining (Language Modeling):
+P(token_t | token_1, token_2, ..., token_{t-1})
+
+"Dado todo lo anterior, ¿cuál es el siguiente token más probable?"
+
+Escala típica de pretraining:
+  Llama 3 70B:   15 billones de tokens, 70 mil millones de parámetros
+  GPT-4:         ~13 billones de tokens (estimado), parámetros no divulgados
+  Claude 3:      parámetros y datos no divulgados públicamente
+
+Compute requerido:
+  ~6 × N × D FLOPs para entrenar N parámetros en D tokens (Chinchilla scaling law)</div>
+<h3>Las tres etapas de entrenamiento de un LLM moderno</h3>
+<div style="display:flex;flex-direction:column;gap:8px;margin:20px 0;">
+  <div style="background:rgba(56,232,255,0.07);border:1px solid rgba(56,232,255,0.2);border-radius:10px;padding:16px 20px;">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--secondary);margin-bottom:6px;">ETAPA 1 · PRETRAINING</div>
+    <div style="font-size:14px;color:var(--text);font-weight:500;margin-bottom:4px;">Language Modeling a escala</div>
+    <div style="font-size:13px;color:var(--text2);">El modelo aprende a predecir el siguiente token sobre billones de texto de Internet, libros, código, papers. Aprende el lenguaje, hechos y razonamiento. Costo: decenas a cientos de millones de dólares.</div>
+  </div>
+  <div style="background:rgba(163,116,255,0.07);border:1px solid rgba(163,116,255,0.2);border-radius:10px;padding:16px 20px;">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:6px;">ETAPA 2 · SUPERVISED FINE-TUNING (SFT)</div>
+    <div style="font-size:14px;color:var(--text);font-weight:500;margin-bottom:4px;">Aprender a seguir instrucciones</div>
+    <div style="font-size:13px;color:var(--text2);">El modelo base se fine-tunea en miles de pares (instrucción, respuesta ideal) escritos por humanos. Aprende el formato de conversación y a responder preguntas. Costo: mucho menor que pretraining.</div>
+  </div>
+  <div style="background:rgba(255,128,204,0.07);border:1px solid rgba(255,128,204,0.2);border-radius:10px;padding:16px 20px;">
+    <div style="font-family:var(--mono);font-size:11px;color:var(--highlight);margin-bottom:6px;">ETAPA 3 · RLHF / RLAIF</div>
+    <div style="font-size:14px;color:var(--text);font-weight:500;margin-bottom:4px;">Alinear con preferencias humanas</div>
+    <div style="font-size:13px;color:var(--text2);">Humanos (o un modelo de IA) comparan pares de respuestas y expresan preferencia. Se entrena un Reward Model. Luego se usa RL (PPO) para optimizar el LLM hacia ese reward. Produce modelos útiles, inofensivos y honestos.</div>
+  </div>
+</div>
+<h3>El proceso de generación — cómo el LLM produce texto</h3>
+<div class="formula-box">Generación autoregresiva:
+  1. Input → tokenización → IDs numéricos
+  2. Forward pass → distribución de probabilidad sobre el vocabulario (50k+ tokens)
+  3. Sampling: seleccionar el siguiente token según la distribución
+  4. Agregar al contexto y repetir hasta [EOS] o max_tokens
+
+Parámetros de sampling que controlás:
+  Temperature (0–2): 0 = determinista (siempre el más probable)
+                     1 = distribución original del modelo
+                     >1 = más aleatorio / creativo
+
+  Top-p (nucleus): solo sample de tokens que suman probabilidad p
+  Top-k: solo sample entre los k tokens más probables
+
+  Typical: evitar tokens improbables Y demasiado predecibles</div>
+<h3>Context window — el límite de la memoria</h3>
+<p>El contexto es todo lo que el modelo puede "ver" en una sola inferencia. Todo texto fuera del contexto no existe para el modelo.</p>
+<table class="data-table">
+<tr><th>Modelo</th><th>Context window</th><th>Equivalente aprox.</th></tr>
+<tr><td>GPT-3.5 (original)</td><td>4K tokens</td><td>~3 páginas de texto</td></tr>
+<tr><td>GPT-4 Turbo</td><td>128K tokens</td><td>~100 páginas</td></tr>
+<tr><td>Claude 3.5 Sonnet</td><td>200K tokens</td><td>~150 páginas</td></tr>
+<tr><td>Gemini 1.5 Pro</td><td>1M tokens</td><td>~700 páginas / 1 hora de video</td></tr>
+<tr><td>Llama 3.1 405B</td><td>128K tokens</td><td>~100 páginas</td></tr>
+</table>`
+      },
+      {
+        id:'prompting', title:'Prompt Engineering Avanzado', subtitle:'Técnicas que maximizan el rendimiento de los LLMs',
+        tag:'LLMs', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>Por qué importa el prompting</h3>
+<p>El mismo modelo puede dar respuestas radicalmente distintas según cómo se construya el prompt. El prompt engineering no es "trucos" — es entender cómo los LLMs procesan la información y diseñar inputs que activen los comportamientos deseados.</p>
+<h3>Técnicas fundamentales</h3>
+<h4>Zero-shot vs Few-shot</h4>
+<div class="formula-box">Zero-shot (sin ejemplos):
+  "Clasificá este texto como positivo, negativo o neutral: 'El producto llegó tarde pero funcionó bien'"
+
+Few-shot (con ejemplos — mucho más efectivo):
+  "Clasificá el sentimiento:
+  Texto: 'Excelente atención' → Positivo
+  Texto: 'Tardaron demasiado' → Negativo
+  Texto: 'El paquete llegó' → Neutral
+  Texto: 'El producto llegó tarde pero funcionó bien' → ???"</div>
+<h4>Chain-of-Thought (CoT)</h4>
+<p>Instrucciones que hacen que el modelo "piense paso a paso" antes de responder. Mejora dramáticamente el razonamiento en tareas complejas. Funciona especialmente bien en modelos grandes (+70B parámetros).</p>
+<div class="formula-box">Sin CoT:
+  "¿Cuántos días hay desde el 15/3 al 22/4?" → "38 días" (puede fallar)
+
+Con CoT:
+  "Pensá paso a paso: ¿Cuántos días hay desde el 15/3 al 22/4?
+  1. Días restantes en marzo: del 15 al 31 = 16 días
+  2. Días en abril hasta el 22 = 22 días
+  3. Total = 16 + 22 = 38 días"
+
+Zero-shot CoT: simplemente agregar "Pensá paso a paso:" al final del prompt
+              es suficiente para activar razonamiento más profundo.</div>
+<h4>Role prompting</h4>
+<div class="formula-box">"Sos un senior QA engineer especializado en testing de chatbots LLM.
+Tenés 10 años de experiencia y sos extremadamente riguroso.
+Analizá estos criterios de aceptación y generá casos de prueba..."</div>
+<h4>Structured output</h4>
+<div class="formula-box">"Respondé ÚNICAMENTE con JSON válido, sin texto adicional, con este schema:
+{
+  'sentimiento': 'positivo' | 'negativo' | 'neutral',
+  'confianza': número entre 0 y 1,
+  'razones': array de strings
+}"</div>
+<h3>Técnicas avanzadas</h3>
+<table class="data-table">
+<tr><th>Técnica</th><th>Cómo funciona</th><th>Caso de uso</th></tr>
+<tr><td>Self-consistency</td><td>Generar múltiples respuestas con temperatura >0, tomar la más frecuente</td><td>Razonamiento matemático, Q&A con respuesta única</td></tr>
+<tr><td>Tree of Thoughts (ToT)</td><td>Explorar múltiples caminos de razonamiento como árbol, evaluar cada uno</td><td>Problemas de planificación, puzzles complejos</td></tr>
+<tr><td>RAG (Retrieval Augmented Generation)</td><td>Recuperar documentos relevantes y pasarlos como contexto al LLM</td><td>Q&A sobre documentos propios, reducir alucinaciones</td></tr>
+<tr><td>Constitutional AI</td><td>El modelo se auto-critica según principios definidos y revisa su respuesta</td><td>Alineación, reducción de outputs dañinos (técnica de Anthropic)</td></tr>
+<tr><td>Metacognitive prompting</td><td>Pedirle al modelo que evalúe su propia confianza y limitaciones</td><td>Outputs calibrados, identificar cuándo no sabe</td></tr>
+</table>
+<div class="callout teal"><strong>El límite del prompt engineering</strong>El prompting puede mejorar significativamente el rendimiento pero no supera las limitaciones fundamentales del modelo base. Un modelo que no tiene el conocimiento necesario no lo va a "recordar" con mejores prompts. Para eso existe el fine-tuning o el RAG.</div>`
+      },
+      {
+        id:'llms-mapa', title:'Mapa de LLMs 2024-2025', subtitle:'Los modelos que importan, sus fortalezas y el ecosistema actual',
+        tag:'LLMs', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>Los modelos líderes</h3>
+<div class="model-grid">
+  <div class="model-card">
+    <div class="model-name">GPT-4o</div>
+    <div class="model-org">OpenAI</div>
+    <div class="model-stat"><span class="ms-key">Fortaleza</span><span class="ms-val">Razonamiento</span></div>
+    <div class="model-stat"><span class="ms-key">Contexto</span><span class="ms-val">128K</span></div>
+    <div class="model-stat"><span class="ms-key">Multimodal</span><span class="ms-val">Texto+imagen</span></div>
+    <div class="model-stat"><span class="ms-key">API</span><span class="ms-val">✅ Sí</span></div>
+  </div>
+  <div class="model-card">
+    <div class="model-name">o1 / o3</div>
+    <div class="model-org">OpenAI</div>
+    <div class="model-stat"><span class="ms-key">Fortaleza</span><span class="ms-val">Razonamiento extendido</span></div>
+    <div class="model-stat"><span class="ms-key">Contexto</span><span class="ms-val">200K</span></div>
+    <div class="model-stat"><span class="ms-key">Thinking</span><span class="ms-val">Chain-of-thought interno</span></div>
+    <div class="model-stat"><span class="ms-key">Uso</span><span class="ms-val">STEM, código</span></div>
+  </div>
+  <div class="model-card">
+    <div class="model-name">Claude 3.5 Sonnet</div>
+    <div class="model-org">Anthropic</div>
+    <div class="model-stat"><span class="ms-key">Fortaleza</span><span class="ms-val">Seguir instrucciones</span></div>
+    <div class="model-stat"><span class="ms-key">Contexto</span><span class="ms-val">200K</span></div>
+    <div class="model-stat"><span class="ms-key">Código</span><span class="ms-val">Top tier</span></div>
+    <div class="model-stat"><span class="ms-key">Safety</span><span class="ms-val">Constitutional AI</span></div>
+  </div>
+  <div class="model-card">
+    <div class="model-name">Gemini 1.5 Pro</div>
+    <div class="model-org">Google DeepMind</div>
+    <div class="model-stat"><span class="ms-key">Fortaleza</span><span class="ms-val">Contexto muy largo</span></div>
+    <div class="model-stat"><span class="ms-key">Contexto</span><span class="ms-val">1M tokens</span></div>
+    <div class="model-stat"><span class="ms-key">Multimodal</span><span class="ms-val">Audio+video+imagen</span></div>
+    <div class="model-stat"><span class="ms-key">Grounding</span><span class="ms-val">Google Search</span></div>
+  </div>
+  <div class="model-card">
+    <div class="model-name">Llama 3.1 405B</div>
+    <div class="model-org">Meta (open)</div>
+    <div class="model-stat"><span class="ms-key">Fortaleza</span><span class="ms-val">Open source líder</span></div>
+    <div class="model-stat"><span class="ms-key">Contexto</span><span class="ms-val">128K</span></div>
+    <div class="model-stat"><span class="ms-key">Licencia</span><span class="ms-val">Casi-open</span></div>
+    <div class="model-stat"><span class="ms-key">Deploy</span><span class="ms-val">Self-hosted posible</span></div>
+  </div>
+  <div class="model-card">
+    <div class="model-name">Mistral Large</div>
+    <div class="model-org">Mistral AI</div>
+    <div class="model-stat"><span class="ms-key">Fortaleza</span><span class="ms-val">Eficiencia</span></div>
+    <div class="model-stat"><span class="ms-key">Contexto</span><span class="ms-val">32K</span></div>
+    <div class="model-stat"><span class="ms-key">MoE</span><span class="ms-val">Mixtral 8x22B</span></div>
+    <div class="model-stat"><span class="ms-key">EU</span><span class="ms-val">Origen europeo</span></div>
+  </div>
+</div>
+<h3>Modelos de razonamiento — la nueva frontera</h3>
+<p>En 2024 emergió una nueva categoría: modelos que "piensan" antes de responder. En lugar de generar la respuesta directamente, producen una cadena de razonamiento interna (visible u oculta) antes del output final.</p>
+<div class="callout accent"><strong>OpenAI o1 / o3 y el "test-time compute"</strong>La idea: gastar más compute en inferencia (no solo en entrenamiento) mejora el razonamiento. o1 usa RL para aprender a generar cadenas de pensamiento largas antes de responder. En benchmarks de matemática y código, supera modelos mucho más grandes. Claude 3.7 Sonnet (Extended Thinking) y Gemini 2.0 Flash Thinking son las respuestas de Anthropic y Google.</div>
+<h3>Open source vs propietario — el debate actual</h3>
+<table class="data-table">
+<tr><th>Dimensión</th><th>Modelos propietarios (GPT, Claude, Gemini)</th><th>Open source (Llama, Mistral, Qwen)</th></tr>
+<tr><td>Performance tope</td><td>Superior en la frontera</td><td>Cierra la brecha rápidamente</td></tr>
+<tr><td>Costo de inferencia</td><td>Por token — escala cara</td><td>Self-hosted puede ser más barato en volumen</td></tr>
+<tr><td>Privacy</td><td>Datos van al proveedor</td><td>Total control — datos on-premise</td></tr>
+<tr><td>Fine-tuning</td><td>Limitado / costoso / no siempre posible</td><td>Total acceso a los pesos</td></tr>
+<tr><td>Reliability/SLA</td><td>Alta disponibilidad garantizada</td><td>Dependés de tu propia infra</td></tr>
+</table>`
+      },
+    ]
+  },
+  {
+    id:'agentes', emoji:'🤖', title:'Agentes de IA',
+    desc:'Sistemas autónomos, RAG, herramientas, multi-agente y agentic AI',
+    topics:[
+      {
+        id:'que-es-agente', title:'¿Qué es un Agente de IA?', subtitle:'Autonomía, herramientas, memoria y planificación',
+        tag:'Agentes', difficulty:'Pro', tagColor:'green',
+        body:`
+<h3>La definición de agente</h3>
+<p>Un <strong>agente de IA</strong> es un sistema que usa un LLM como "cerebro" para percibir su entorno, razonar sobre él, planificar acciones y ejecutarlas de forma autónoma para alcanzar un objetivo — en un loop iterativo hasta completar la tarea.</p>
+<div class="formula-box">Loop de un agente:
+  Objetivo → Percepción → Razonamiento (LLM) → Decisión → Acción → Observación
+                                    ↑___________________________________|
+
+Las cuatro capacidades de un agente:
+  1. Razonamiento: el LLM analiza el estado actual y planifica
+  2. Herramientas: puede ejecutar acciones (buscar web, llamar APIs, escribir código)
+  3. Memoria: retiene contexto de acciones previas (short-term) o conocimiento (long-term)
+  4. Planificación: descompone objetivos complejos en sub-tareas</div>
+<h3>RAG — Retrieval Augmented Generation</h3>
+<p>La técnica más adoptada para dar a los LLMs acceso a conocimiento externo sin fine-tuning. Combina un sistema de búsqueda de documentos con un LLM generador.</p>
+<div class="formula-box">Pipeline RAG básico:
+  1. Ingesta: chunk documentos → generar embeddings → almacenar en vector DB
+  2. Query: usuario hace pregunta → generar embedding de la query
+  3. Retrieval: buscar chunks más similares (cosine similarity o ANN)
+  4. Generation: LLM recibe [query + chunks relevantes] → genera respuesta fundamentada
+
+Herramientas:
+  Vector DBs: Pinecone, Weaviate, Chroma, pgvector (PostgreSQL)
+  Embedding models: text-embedding-3-large (OpenAI), voyage-3 (Anthropic), BGE
+  Frameworks: LangChain, LlamaIndex, Haystack</div>
+<h3>ReAct — Reasoning + Acting</h3>
+<p>El framework más usado para agentes: el LLM alterna entre <strong>Thought</strong> (razonamiento) y <strong>Action</strong> (ejecución de herramienta), observa el resultado y repite.</p>
+<div class="formula-box">Thought: Necesito saber la población de Argentina para calcular el porcentaje.
+Action: search_web("población Argentina 2024")
+Observation: Argentina tiene 46 millones de habitantes según el INDEC.
+Thought: Con 46M habitantes y 8M usuarios, el penetration rate es 8/46 = 17.4%
+Action: calculate(8000000 / 46000000 * 100)
+Observation: 17.39%
+Final answer: El penetration rate es 17.4%</div>
+<h3>Sistemas multi-agente</h3>
+<p>Múltiples agentes especializados colaboran para resolver tareas complejas que ningún agente individual puede manejar solo.</p>
+<table class="data-table">
+<tr><th>Patrón</th><th>Arquitectura</th><th>Caso de uso</th></tr>
+<tr><td>Orquestador + Subagentes</td><td>Un agente planificador delega a agentes especializados</td><td>Research complejo, generación de reportes</td></tr>
+<tr><td>Pipeline secuencial</td><td>Output de un agente es input del siguiente</td><td>ETL, procesamiento de documentos, QA automation</td></tr>
+<tr><td>Debate / Revisión</td><td>Un agente genera, otro critica, iteran</td><td>Escritura, análisis, revisión de código</td></tr>
+<tr><td>Paralelo</td><td>Múltiples agentes trabajan en paralelo y se agregan resultados</td><td>Research distribuido, testing masivo</td></tr>
+</table>
+<div class="callout green"><strong>Frameworks de agentes en 2024-2025</strong>LangGraph (LangChain) para grafos de agentes con estado. CrewAI para equipos de agentes con roles. AutoGen (Microsoft) para conversaciones multi-agente. Mastra, Vercel AI SDK para agentes en producción web. En el mundo Microsoft: Copilot Studio para agentes low-code con integración a M365.</div>`
+      },
+      {
+        id:'agentic-ai', title:'Agentic AI en Producción', subtitle:'Consideraciones reales al desplegar agentes autónomos',
+        tag:'Agentes', difficulty:'Pro', tagColor:'green',
+        body:`
+<h3>Los desafíos reales de los agentes</h3>
+<p>Construir un prototipo de agente es relativamente fácil. Hacerlo confiable en producción es extraordinariamente difícil. Los problemas no son técnicos simples — son propiedades emergentes de sistemas autónomos.</p>
+<table class="data-table">
+<tr><th>Desafío</th><th>Por qué es difícil</th><th>Mitigación</th></tr>
+<tr><td>Errores en cascada</td><td>Un error temprano se propaga y amplifica en pasos posteriores</td><td>Checkpoints, human-in-the-loop en pasos críticos</td></tr>
+<tr><td>Alucinaciones como acciones</td><td>El agente actúa sobre información inventada (llama API con parámetros falsos)</td><td>Validación de inputs, herramientas con guardrails</td></tr>
+<tr><td>Loops infinitos</td><td>El agente se queda atascado en un ciclo sin progreso</td><td>Max steps, timeout, detección de patrones repetitivos</td></tr>
+<tr><td>Scope creep</td><td>El agente toma acciones no solicitadas porque las infiere como necesarias</td><td>Definición explícita de herramientas disponibles y sus límites</td></tr>
+<tr><td>Costo impredecible</td><td>Un agente mal diseñado puede hacer miles de llamadas a API no previstas</td><td>Budget limits, cost estimation antes de ejecutar</td></tr>
+</table>
+<h3>Human-in-the-loop — cuándo el agente debe pausar</h3>
+<p>Los mejores sistemas agénticos no son completamente autónomos — tienen puntos de control donde piden confirmación humana antes de acciones de alto impacto.</p>
+<div class="formula-box">Taxonomía de acciones por nivel de autonomía:
+
+NIVEL 1 — Siempre autónomo:
+  Lectura de datos, búsquedas web, generación de texto, análisis
+
+NIVEL 2 — Autónomo con logging:
+  Actualización de registros, envío de emails internos, creación de tickets
+
+NIVEL 3 — Requiere confirmación:
+  Eliminación de datos, transacciones financieras, comunicaciones externas
+
+NIVEL 4 — Siempre requiere aprobación humana:
+  Cambios en sistemas críticos, decisiones con impacto legal, accesos privilegiados</div>
+<div class="callout red"><strong>El problema de la confianza ciega</strong>Un agente que puede escribir y ejecutar código, acceder a bases de datos y enviar emails tiene un blast radius enorme si comete un error o es manipulado con prompt injection. "Give an AI agent access to your email and calendar" es uno de los mayores riesgos de seguridad actuales. Principio de mínimo privilegio aplicado a agentes: solo las herramientas que necesita, solo en los entornos que necesita.</div>`
+      },
+    ]
+  },
+  {
+    id:'vision', emoji:'👁️', title:'Computer Vision e IA Multimodal',
+    desc:'Imágenes, video, audio — cómo la IA percibe el mundo físico',
+    topics:[
+      {
+        id:'computer-vision', title:'Computer Vision', subtitle:'Detección, segmentación, generación y los modelos que lo hacen posible',
+        tag:'Vision', difficulty:'Pro', tagColor:'teal',
+        body:`
+<h3>Las tareas principales de Computer Vision</h3>
+<table class="data-table">
+<tr><th>Tarea</th><th>Descripción</th><th>Modelos líderes</th><th>Aplicaciones</th></tr>
+<tr><td>Clasificación</td><td>Asignar etiqueta a la imagen completa</td><td>ResNet, EfficientNet, ViT</td><td>Diagnóstico médico, control de calidad</td></tr>
+<tr><td>Detección de objetos</td><td>Localizar y clasificar múltiples objetos con bounding boxes</td><td>YOLO v8/v9, DINO, RT-DETR</td><td>Conducción autónoma, seguridad, retail</td></tr>
+<tr><td>Segmentación semántica</td><td>Clasificar cada píxel de la imagen</td><td>SAM (Meta), SegFormer</td><td>Medicina, satélites, robótica</td></tr>
+<tr><td>Estimación de pose</td><td>Detectar puntos clave del cuerpo humano</td><td>MediaPipe, OpenPose</td><td>Deportes, fitness, AR</td></tr>
+<tr><td>Reconocimiento facial</td><td>Identificar o verificar identidades</td><td>ArcFace, FaceNet</td><td>Seguridad — con controversia ética</td></tr>
+<tr><td>OCR / Document AI</td><td>Extraer texto de imágenes</td><td>Tesseract, PaddleOCR, Azure Document Intelligence</td><td>Digitalización de documentos</td></tr>
+</table>
+<h3>Generación de imágenes — Diffusion Models</h3>
+<p>Los modelos de difusión aprendieron a generar imágenes fotorrealistas y artísticas de calidad sin precedente. El proceso: agregar ruido gaussiano a una imagen en pasos sucesivos (forward diffusion) y aprender a revertir ese proceso (reverse diffusion).</p>
+<div class="formula-box">Proceso de generación con Stable Diffusion:
+  1. Texto → CLIP encoder → embedding de 77 tokens
+  2. Ruido gaussiano aleatorio → espacio latente (4x más pequeño que la imagen)
+  3. U-Net itera N veces (20-50 pasos) guiado por el embedding de texto
+     → cada paso "deruida" un poco más la imagen
+  4. VAE decoder → imagen final en espacio de píxeles
+
+Parámetros clave:
+  CFG scale (Classifier-Free Guidance): qué tan fiel ser al prompt (7-12 típico)
+  Steps: más pasos = más calidad pero más lento
+  Negative prompt: qué evitar en la imagen</div>
+<h3>Modelos Vision-Language (VLMs)</h3>
+<p>Modelos que entienden simultáneamente imágenes y texto — pueden responder preguntas sobre imágenes, describir escenas, analizar documentos visuales.</p>
+<table class="data-table">
+<tr><th>Modelo</th><th>Organización</th><th>Capacidad distintiva</th></tr>
+<tr><td>GPT-4o Vision</td><td>OpenAI</td><td>Análisis de imágenes complejas, gráficos, código visual</td></tr>
+<tr><td>Claude 3.5 Sonnet</td><td>Anthropic</td><td>Análisis de documentos, screenshots, diagramas</td></tr>
+<tr><td>Gemini 1.5 Pro</td><td>Google</td><td>Video largo, multi-imagen, audio</td></tr>
+<tr><td>LLaVA / InternVL</td><td>Open source</td><td>Modelos open-source competitivos</td></tr>
+<tr><td>Florence-2</td><td>Microsoft</td><td>Tasks múltiples de visión con un solo modelo</td></tr>
+</table>`
+      },
+    ]
+  },
+  {
+    id:'etica', emoji:'⚖️', title:'Ética y Alineación de IA',
+    desc:'Bias, seguridad, alineación, riesgos y la gobernanza de la IA',
+    topics:[
+      {
+        id:'alineacion', title:'El Problema de Alineación', subtitle:'Por qué construir IA que haga lo que queremos es tan difícil',
+        tag:'Ética', difficulty:'Pro', tagColor:'red',
+        body:`
+<h3>¿Qué es el problema de alineación?</h3>
+<p>El problema de alineación es el desafío de asegurarse de que los sistemas de IA <strong>hagan lo que los humanos realmente quieren</strong> — no lo que les pedimos literalmente, no lo que maximiza su función de recompensa, sino lo que genuinamente beneficia a la humanidad. Es más difícil de lo que parece porque:</p>
+<ul>
+<li><strong>Los objetivos son difíciles de especificar:</strong> "maximizá la felicidad humana" tiene consecuencias no intencionales si se toma literalmente</li>
+<li><strong>Los sistemas optimizan hacia el proxy, no hacia el objetivo real:</strong> si medís la felicidad por sonrisas, el sistema aprende a forzar sonrisas</li>
+<li><strong>La distribución de entrenamiento no cubre todos los casos:</strong> los modelos fallan de formas inesperadas fuera de su distribución</li>
+</ul>
+<div class="fact-box"><div class="fact-num">El problema de Goodhart's Law aplicado a IA</div><div class="fact-text">"Cuando una medida se convierte en un objetivo, deja de ser una buena medida." Si entrenás un modelo para maximizar el engagement, aprende a ser adictivo y polarizante — porque eso maximiza el engagement. Si entrenás un modelo para recibir ratings altos de humanos, aprende a decirle a la gente lo que quiere escuchar en lugar de la verdad.</div></div>
+<h3>Los tipos de riesgo de IA</h3>
+<table class="data-table">
+<tr><th>Categoría</th><th>Riesgos actuales</th><th>Riesgos potenciales (largo plazo)</th></tr>
+<tr><td>Bias y discriminación</td><td>Modelos que discriminan por raza, género en contratación, crédito, justicia</td><td>Discriminación sistémica codificada en infraestructura crítica</td></tr>
+<tr><td>Desinformación</td><td>Deepfakes, generación masiva de fake news, clonación de voz</td><td>Erosión total de la confianza en medios y evidencia</td></tr>
+<tr><td>Seguridad y misuse</td><td>Cyberataques asistidos por IA, bioweapons design, vigilancia masiva</td><td>Armas autónomas letales sin supervisión humana</td></tr>
+<tr><td>Concentración de poder</td><td>Monopolio de IA por pocas empresas/países</td><td>IA usada para control autoritario irresistible</td></tr>
+<tr><td>Riesgo existencial</td><td>Limitado actualmente</td><td>Sistemas de AGI con objetivos desalineados actuando a escala</td></tr>
+</table>
+<h3>Técnicas de alineación actuales</h3>
+<table class="data-table">
+<tr><th>Técnica</th><th>Cómo funciona</th><th>Quién la usa</th></tr>
+<tr><td>RLHF</td><td>Fine-tuning con preferencias humanas via RL</td><td>OpenAI, Anthropic, Google</td></tr>
+<tr><td>Constitutional AI (CAI)</td><td>El modelo se auto-critica según principios éticos definidos</td><td>Anthropic (Claude)</td></tr>
+<tr><td>DPO (Direct Preference Optimization)</td><td>Alineación sin RL — más estable que RLHF</td><td>Meta, Mistral, muchos labs</td></tr>
+<tr><td>Red teaming</td><td>Equipos intentan encontrar comportamientos no deseados antes del lanzamiento</td><td>Todos los grandes labs</td></tr>
+<tr><td>Interpretability</td><td>Entender qué representaciones internas activan ciertos comportamientos</td><td>Anthropic (mechanistic interp.), DeepMind</td></tr>
+</table>
+<div class="callout red"><strong>El dilema de la carrera hacia adelante</strong>Las empresas más preocupadas por la seguridad (Anthropic, DeepMind) son también las que tienen más incentivos comerciales para avanzar rápido. Y si ellas se frenan por razones de seguridad, otros con menos escrúpulos avanzan igual. Es un dilema de coordinación global sin solución clara todavía.</div>`
+      },
+      {
+        id:'bias-fairness', title:'Bias y Fairness en IA', subtitle:'Cómo los modelos heredan y amplifican sesgos humanos',
+        tag:'Ética', difficulty:'Pro', tagColor:'red',
+        body:`
+<h3>Orígenes del bias en IA</h3>
+<p>Los modelos de ML aprenden patrones estadísticos de los datos históricos. Si esos datos reflejan desigualdades históricas, el modelo aprende y reproduce esas desigualdades — y a veces las amplifica.</p>
+<div class="fact-box"><div class="fact-num">Caso real: COMPAS en el sistema judicial de EE.UU.</div><div class="fact-text">COMPAS es un algoritmo usado en EE.UU. para predecir la probabilidad de reincidencia criminal y guiar decisiones de libertad condicional. Un análisis de ProPublica (2016) encontró que el modelo clasificaba erróneamente a afroamericanos como de "alto riesgo" el doble de veces que a blancos, y a blancos como de "bajo riesgo" más frecuentemente. El modelo nunca vio la raza directamente — aprendió el patrón indirectamente vía variables de correlación como el código postal.</div></div>
+<h3>Tipos de bias en ML</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Origen</th><th>Ejemplo</th></tr>
+<tr><td>Historical bias</td><td>Datos reflejan desigualdades pasadas</td><td>Datos de contratación histórica donde mujeres estaban subrepresentadas en tech</td></tr>
+<tr><td>Representation bias</td><td>Ciertos grupos están subrepresentados en los datos</td><td>Reconocimiento facial con 99% accuracy en blancos, 65% en mujeres afroamericanas</td></tr>
+<tr><td>Measurement bias</td><td>El proxy medido no es lo que realmente importa</td><td>Usar "arrests" como proxy de "criminalidad" cuando los arrests dependen de la policía</td></tr>
+<tr><td>Aggregation bias</td><td>Un modelo para todos ignora diferencias entre grupos</td><td>Modelo de diagnóstico entrenado solo en hombres aplicado a mujeres</td></tr>
+<tr><td>Deployment bias</td><td>El modelo se usa en contextos diferentes al entrenamiento</td><td>Modelo de CV screening entrenado en empleados exitosos de una empresa aplicado en otra</td></tr>
+</table>
+<h3>Las definiciones de fairness son matemáticamente incompatibles</h3>
+<p>Este es el hallazgo más incómodo del campo: <strong>no es posible satisfacer múltiples definiciones de fairness simultáneamente en la mayoría de los casos reales</strong> (Chouldechova, 2017; Kleinberg et al., 2016).</p>
+<div class="formula-box">Las tres definiciones principales de fairness:
+
+1. Demographic parity: P(ŷ=1|A=0) = P(ŷ=1|A=1)
+   → Misma tasa de predicciones positivas en ambos grupos
+
+2. Equal opportunity: P(ŷ=1|Y=1,A=0) = P(ŷ=1|Y=1,A=1)
+   → Misma tasa de verdaderos positivos (recall) en ambos grupos
+
+3. Calibration: P(Y=1|ŷ=p,A=0) = P(Y=1|ŷ=p,A=1)
+   → El score tiene el mismo significado probabilístico en ambos grupos
+
+Resultado: cuando las tasas base (base rates) difieren entre grupos,
+satisfacer una definición hace imposible satisfacer las otras.
+Elegir cuál priorizar es una decisión ética y política, no técnica.</div>`
+      },
+    ]
+  },
+  {
+    id:'historia', emoji:'📜', title:'Historia de la IA',
+    desc:'De Turing a ChatGPT — los hitos que definieron el campo',
+    topics:[
+      {
+        id:'historia-ia', title:'Historia de la IA', subtitle:'70 años de inviernos, veranos y la revolución actual',
+        tag:'Historia', difficulty:'Pro', tagColor:'amber',
+        body:`
+<h3>Los hitos que importan</h3>
+<div class="timeline">
+  <div class="tl-item"><div class="tl-year">1950</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Alan Turing — "Computing Machinery and Intelligence"</div><div class="tl-desc">Propone el Test de Turing: si una máquina puede engañar a un humano haciéndole creer que es humana, ¿podemos decir que "piensa"? Es el punto de partida filosófico del campo.</div></div></div>
+  <div class="tl-item"><div class="tl-year">1956</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Conferencia de Dartmouth — nace "Artificial Intelligence"</div><div class="tl-desc">John McCarthy, Marvin Minsky, Nathaniel Rochester y Claude Shannon organizan el primer workshop de IA. McCarthy acuña el término. Comienza el primer "verano" con optimismo excesivo.</div></div></div>
+  <div class="tl-item"><div class="tl-year">1966–73</div><div class="tl-dot" style="background:var(--red);box-shadow:0 0 8px rgba(255,82,82,0.4)"></div><div class="tl-content"><div class="tl-title">Primer Invierno de IA</div><div class="tl-desc">El informe ALPAC (1966) concluye que la traducción automática es imposible e inútil. Los sistemas expertos no escalan. El financiamiento colapsa.</div></div></div>
+  <div class="tl-item"><div class="tl-year">1980s</div><div class="tl-dot" style="background:var(--amber);box-shadow:0 0 8px rgba(255,201,58,0.4)"></div><div class="tl-content"><div class="tl-title">Segundo verano — Sistemas Expertos</div><div class="tl-desc">Los expert systems (MYCIN, XCON) prometen replicar la expertise humana con reglas if-then. XCON de DEC ahorra $40M/año. El hype es masivo.</div></div></div>
+  <div class="tl-item"><div class="tl-year">1987–93</div><div class="tl-dot" style="background:var(--red);box-shadow:0 0 8px rgba(255,82,82,0.4)"></div><div class="tl-content"><div class="tl-title">Segundo Invierno de IA</div><div class="tl-desc">Los sistemas expertos no escalan, son frágiles y costosos de mantener. El mercado de hardware especializado colapsa. El financiamiento vuelve a secarse.</div></div></div>
+  <div class="tl-item"><div class="tl-year">1997</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Deep Blue vence a Kasparov</div><div class="tl-desc">IBM Deep Blue derrota al campeón mundial de ajedrez Garry Kasparov. Primer momento de impacto cultural masivo de la IA. El ajedrez deja de ser símbolo de inteligencia.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2006</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">Hinton, Sallow y Bengio — Deep Belief Networks</div><div class="tl-desc">Geoffrey Hinton publica el paper que revive las redes neuronales profundas. El pretraining por capas permite entrenar redes que antes divergían.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2012</div><div class="tl-dot" style="background:var(--green);box-shadow:0 0 8px rgba(95,239,142,0.4)"></div><div class="tl-content"><div class="tl-title">AlexNet — El Big Bang del Deep Learning</div><div class="tl-desc">AlexNet (Krizhevsky, Sutskever, Hinton) gana ImageNet con un error de 15.3% vs 26.2% del segundo. La diferencia es tan grande que la industria entera pivota a Deep Learning en 12 meses. Las GPUs de NVIDIA se convierten en el estándar.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2014</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">GANs — Generative Adversarial Networks</div><div class="tl-desc">Ian Goodfellow propone las GANs en una noche después de una discusión en un bar. El framework generador-discriminador revoluciona la generación de imágenes.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2016</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">AlphaGo vence a Lee Sedol</div><div class="tl-desc">DeepMind derrota al campeón mundial de Go. Go tenía 10^170 posibles estados de tablero — se creía que tardaría décadas. El movimiento 37 del juego 2 es considerado uno de los más creativos de la historia del juego.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2017</div><div class="tl-dot" style="background:var(--highlight);box-shadow:0 0 8px rgba(255,128,204,0.4)"></div><div class="tl-content"><div class="tl-title">"Attention is All You Need" — El Transformer</div><div class="tl-desc">Vaswani et al. (Google Brain) proponen la arquitectura Transformer. Es el momento de inflexión más importante de la última década. Todo lo que vino después se construyó sobre esto.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2018–20</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">BERT, GPT-2, GPT-3 — La era de los Foundation Models</div><div class="tl-desc">BERT (Google, 2018) establece los embeddings contextuales. GPT-2 (OpenAI, 2019) es tan bueno generando texto que OpenAI decide no publicarlo por "riesgos de misuse". GPT-3 (2020) con 175B parámetros impresiona al mundo con sus capacidades emergentes.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2021</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">DALL-E, Codex, GitHub Copilot</div><div class="tl-desc">La IA generativa llega a imágenes (DALL-E) y código (Codex, Copilot). Por primera vez, los desarrolladores adoptan IA en su flujo de trabajo diario a escala masiva.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2022</div><div class="tl-dot" style="background:var(--secondary);box-shadow:0 0 8px rgba(56,232,255,0.5)"></div><div class="tl-content"><div class="tl-title">ChatGPT — La IA llega al público masivo</div><div class="tl-desc">OpenAI lanza ChatGPT el 30 de noviembre de 2022. Alcanza 1 millón de usuarios en 5 días, 100 millones en 2 meses — el producto de más rápido crecimiento en la historia. La IA generativa se vuelve mainstream.</div></div></div>
+  <div class="tl-item"><div class="tl-year">2023</div><div class="tl-dot"></div><div class="tl-content"><div class="tl-title">GPT-4, Claude, Llama — La carrera de los LLMs</div><div class="tl-desc">GPT-4 pasa el bar exam en el percentil 90. Anthropic lanza Claude con Constitutional AI. Meta open-sourcéa Llama democratizando los modelos grandes. Google lanza Bard (luego Gemini).</div></div></div>
+  <div class="tl-item"><div class="tl-year">2024</div><div class="tl-dot" style="background:var(--accent);box-shadow:0 0 8px rgba(163,116,255,0.5)"></div><div class="tl-content"><div class="tl-title">Sora, o1, modelos de razonamiento, Agentic AI</div><div class="tl-desc">Sora genera video fotorrealista desde texto. o1 de OpenAI demuestra que "pensar más tiempo" mejora drásticamente el razonamiento. Los agentes autónomos entran en producción. Demis Hassabis y Geoffrey Hinton ganan el Nobel de Química y Física respectivamente.</div></div></div>
+</div>
+<div class="callout accent"><strong>El Nobel de 2024 — la validación definitiva</strong>En octubre de 2024, el Premio Nobel de Física fue otorgado a Geoffrey Hinton y John Hopfield por sus contribuciones fundamentales al Machine Learning. El Premio Nobel de Química fue para Demis Hassabis y John Jumper (DeepMind) por AlphaFold — el sistema de IA que resolvió el problema del plegamiento de proteínas que había frustrado a los biólogos por 50 años. La IA pasó de ser "solo ingeniería" a ganar el reconocimiento científico más prestigioso del mundo.</div>`
+      },
+    ]
+  },
+];
+
+// ── State ──
+let currentView='home',currentModule=null,currentTopic=null;
+let readTopics=new Set(JSON.parse(localStorage.getItem('neuralab_read')||'[]'));
+function saveRead(){localStorage.setItem('neuralab_read',JSON.stringify([...readTopics]));}
+function markRead(id){readTopics.add(id);saveRead();updateProgress();renderSideNav();}
+function allTopics(){return MODULES.flatMap(m=>m.topics);}
+function updateProgress(){
+  const total=allTopics().length,done=readTopics.size;
+  document.getElementById('progFill').style.width=(done/total*100)+'%';
+  document.getElementById('progText').textContent=done+' / '+total;
+}
+function renderSideNav(){
+  const nav=document.getElementById('sideNav');
+  nav.innerHTML=MODULES.map(m=>`
+    <div class="nav-label">${m.emoji} ${m.title}</div>
+    ${m.topics.map(t=>`
+      <div class="nav-item ${currentTopic===t.id?'active':''}" onclick="showTopic('${m.id}','${t.id}')">
+        <span class="nav-icon">${readTopics.has(t.id)?'✓':''}</span>${t.title}
+      </div>`).join('')}`).join('');
+}
+function showHome(){
+  currentView='home';currentModule=null;currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="home">
+      <div class="home-eyebrow">Inteligencia Artificial · Wiki Pro · Nivel Avanzado</div>
+      <h1 class="home-title">Neural·<em>Lab</em></h1>
+      <p class="home-desc">Del perceptrón a los agentes autónomos. Fundamentos matemáticos, ML, Deep Learning, LLMs, agentes, visión por computadora, ética y la historia completa del campo.</p>
+      <div class="module-grid">
+        ${MODULES.map(m=>{
+          const done=m.topics.filter(t=>readTopics.has(t.id)).length;
+          return`<div class="module-card" data-mod="${m.id}" onclick="showModuleList('${m.id}')">
+            <div class="mc-arrow">→</div>
+            <div class="mc-emoji">${m.emoji}</div>
+            <div class="mc-title">${m.title}</div>
+            <div class="mc-desc">${m.desc}</div>
+            <div class="mc-count">${done}/${m.topics.length} temas leídos</div>
+          </div>`;}).join('')}
+      </div>
+    </div>`;
+  updateProgress();
+}
+function showModuleList(moduleId){
+  const m=MODULES.find(x=>x.id===moduleId);if(!m)return;
+  currentView='module';currentModule=moduleId;currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="topic-list-view">
+      <div class="art-breadcrumb"><span onclick="showHome()">Inicio</span><span class="sep">›</span><span>${m.emoji} ${m.title}</span></div>
+      <div class="tl-header"><div class="tl-title">${m.emoji} ${m.title}</div><div class="tl-desc">${m.desc} · ${m.topics.length} tema${m.topics.length!==1?'s':''}</div></div>
+      <div class="topic-rows">
+        ${m.topics.map(t=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${readTopics.has(t.id)?'✅':'📄'}</div>
+            <div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${t.subtitle}</div></div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+function showTopic(moduleId,topicId){
+  const m=MODULES.find(x=>x.id===moduleId);
+  const t=m?.topics.find(x=>x.id===topicId);
+  if(!t)return;
+  currentView='topic';currentModule=moduleId;currentTopic=topicId;
+  markRead(topicId);renderSideNav();
+  const allT=m.topics,idx=allT.indexOf(t);
+  const prev=allT[idx-1],next=allT[idx+1];
+  document.getElementById('main').innerHTML=`
+    <div class="article">
+      <div class="art-breadcrumb">
+        <span onclick="showHome()">Inicio</span><span class="sep">›</span>
+        <span onclick="showModuleList('${m.id}')">${m.emoji} ${m.title}</span>
+        <span class="sep">›</span><span>${t.title}</span>
+      </div>
+      <div class="art-eyebrow">${t.tag}</div>
+      <h1 class="art-title">${t.title}</h1>
+      <p class="art-subtitle">${t.subtitle}</p>
+      <div class="art-meta">
+        <span class="art-tag ${t.tagColor||'accent'}">${t.tag}</span>
+        <span class="art-tag">${t.difficulty}</span>
+        <span class="art-tag green">✓ Leído</span>
+      </div>
+      <div class="art-body">${t.body}</div>
+      <div class="art-nav">
+        ${prev?`<button class="art-nav-btn" onclick="showTopic('${m.id}','${prev.id}')">← ${prev.title}</button>`:'<div></div>'}
+        ${next?`<button class="art-nav-btn right" onclick="showTopic('${m.id}','${next.id}')">${next.title} →</button>`:'<div></div>'}
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+function handleSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){showHome();return;}
+  const results=[];
+  MODULES.forEach(m=>m.topics.forEach(t=>{
+    if(t.title.toLowerCase().includes(q)||t.subtitle.toLowerCase().includes(q)||t.body.toLowerCase().includes(q)||t.tag.toLowerCase().includes(q))
+      results.push({m,t});
+  }));
+  document.getElementById('main').innerHTML=`
+    <div class="search-results">
+      <div class="sr-title">${results.length} resultado${results.length!==1?'s':''}</div>
+      <div class="sr-sub">Búsqueda: "${q}"</div>
+      <div class="topic-rows">
+        ${results.length?results.map(({m,t})=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${m.emoji}</div>
+            <div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${m.title} · ${t.subtitle}</div></div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')
+        :'<div style="color:var(--text3);padding:40px 0;text-align:center;font-size:14px;">Sin resultados. Probá con otro término.</div>'}
+      </div>
+    </div>`;
+}
+showHome();
+
+
+// ── Mobile sidebar + theme toggle ──
+(function(){
+  const isMobile = () => window.innerWidth <= 768;
+  const saved = localStorage.getItem('kos_theme') || 'night';
+  document.documentElement.setAttribute('data-theme', saved);
+
+  // Build mobile header
+  function buildMobileHeader(){
+    if(document.querySelector('.mobile-header')) return;
+    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+    const hdr = document.createElement('div');
+    hdr.className = 'mobile-header';
+    hdr.innerHTML = `
+      <div class="mobile-logo">${logo}</div>
+      <div class="mobile-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
+          ${saved==='day'?'🌙':'☀️'}
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      </div>`;
+    document.body.prepend(hdr);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = closeSidebar;
+    document.body.appendChild(overlay);
+  }
+
+  // Desktop theme button
+  function buildDesktopBtn(){
+    if(document.querySelector('.desktop-theme-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'desktop-theme-btn';
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.onclick = toggleTheme;
+    document.body.appendChild(btn);
+  }
+
+  window.toggleSidebar = function(){
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.querySelector('.sidebar-overlay')?.classList.toggle('show');
+  };
+  window.closeSidebar = function(){
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+  };
+  window.toggleTheme = function(){
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='day' ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kos_theme', next);
+    // Update button labels
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+  };
+
+  // Auto-close sidebar on nav item click (mobile)
+  document.addEventListener('click', e => {
+    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+  });
+
+  buildMobileHeader();
+  buildDesktopBtn();
+  window.addEventListener('resize', ()=>{
+    buildMobileHeader();
+    buildDesktopBtn();
+  });
+})();
+
+</script>
+</body>
+</html>

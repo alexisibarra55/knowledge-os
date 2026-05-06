@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA·Lab · Wiki de Quality Assurance</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
+
+:root {
+  --bg:#070b14; --bg2:#0f1628; --bg3:#172035; --bg4:#1f2a4a;
+  --border:rgba(255,255,255,0.10); --border2:rgba(255,255,255,0.20);
+  --text:#f0f4ff; --text2:#a0aac4; --text3:#525d80;
+  --primary:#5b9fff; --secondary:#38e8ff; --accent:#a374ff; --highlight:#ff80cc; --green:#5fef8e;
+  --mono:'DM Mono',monospace; --serif:'Playfair Display',serif; --sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh;overflow-x:hidden;}
+
+#starfield,#geobg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 20% 30%,rgba(59,130,246,0.07),transparent 55%),
+             radial-gradient(circle at 80% 70%,rgba(139,92,246,0.07),transparent 55%),
+             radial-gradient(circle at 55% 10%,rgba(34,211,238,0.04),transparent 45%);}
+
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
+
+/* Sidebar */
+.sidebar{border-right:1px solid var(--border);background:rgba(10,14,28,0.88);backdrop-filter:blur(14px);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.sidebar::-webkit-scrollbar{width:2px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+
+.logo{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.logo-name{font-family:var(--serif);font-size:21px;font-weight:400;letter-spacing:-.2px;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-top:3px;}
+
+.search-wrap{padding:14px 16px;border-bottom:1px solid var(--border);}
+.search-box{width:100%;background:rgba(18,24,43,0.8);border:1px solid var(--border2);border-radius:8px;padding:8px 12px 8px 34px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:all .25s ease-out;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%233b4260' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:12px center;}
+.search-box:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,0.15);}
+.search-box::placeholder{color:var(--text3);}
+
+.nav-section{padding:6px 0;}
+.nav-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.12em;text-transform:uppercase;padding:10px 22px 4px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 22px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .25s ease-out;border-left:2px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(59,130,246,0.06);}
+.nav-item.active{color:var(--primary);border-left-color:var(--primary);background:rgba(59,130,246,0.08);}
+.nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+
+.progress-wrap{padding:14px 22px;border-top:1px solid var(--border);margin-top:auto;}
+.prog-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;display:flex;justify-content:space-between;}
+.prog-bar{height:2px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s ease;background:linear-gradient(90deg,var(--primary),var(--accent));}
+
+/* Main */
+.main{padding:52px 64px 80px;max-width:820px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.home,.article,.topic-list-view,.search-results{animation:fadeUp .35s ease;}
+
+/* Home */
+.home-eyebrow{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px;}
+.home-title{font-family:var(--serif);font-size:50px;font-weight:400;line-height:1.1;letter-spacing:-.5px;margin-bottom:14px;}
+.home-title em{font-style:italic;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.home-desc{font-size:16px;color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:36px;}
+
+/* Module grid */
+.module-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:40px;}
+.module-card{background:rgba(10,14,28,0.75);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:18px 20px;cursor:pointer;transition:all .25s ease-out;position:relative;overflow:hidden;}
+.module-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,0.02));pointer-events:none;}
+.module-card[data-mod="fundamentos"]:hover{border-color:rgba(59,130,246,0.4);box-shadow:0 4px 24px rgba(59,130,246,0.12);transform:translateY(-3px);}
+.module-card[data-mod="glosario"]:hover{border-color:rgba(34,211,238,0.4);box-shadow:0 4px 24px rgba(34,211,238,0.12);transform:translateY(-3px);}
+.module-card[data-mod="english"]:hover{border-color:rgba(244,114,182,0.4);box-shadow:0 4px 24px rgba(244,114,182,0.12);transform:translateY(-3px);}
+.module-card[data-mod="ai-qa"]:hover{border-color:rgba(139,92,246,0.4);box-shadow:0 4px 24px rgba(139,92,246,0.12);transform:translateY(-3px);}
+.module-card[data-mod="lenguajes"]:hover{border-color:rgba(34,211,238,0.35);box-shadow:0 4px 24px rgba(34,211,238,0.1);transform:translateY(-3px);}
+.module-card[data-mod="historia"]:hover{border-color:rgba(244,114,182,0.35);box-shadow:0 4px 24px rgba(244,114,182,0.1);transform:translateY(-3px);}
+.module-card:hover .mc-arrow{opacity:1;transform:translateX(0);}
+.mc-emoji{font-size:26px;margin-bottom:10px;}
+.mc-title{font-size:14px;font-weight:500;margin-bottom:4px;}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+.mc-count{font-size:10px;font-family:var(--mono);color:var(--text3);margin-top:8px;}
+.mc-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%) translateX(4px);opacity:0;transition:all .25s ease-out;color:var(--primary);font-size:16px;}
+
+/* Article */
+.art-breadcrumb{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.art-breadcrumb span{cursor:pointer;transition:color .2s;}
+.art-breadcrumb span:hover{color:var(--primary);}
+.art-breadcrumb .sep{color:var(--text3);}
+.art-eyebrow{font-size:10px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-title{font-family:var(--serif);font-size:40px;font-weight:400;line-height:1.15;letter-spacing:-.3px;margin-bottom:8px;}
+.art-subtitle{font-size:17px;color:var(--text2);font-style:italic;font-family:var(--serif);margin-bottom:28px;line-height:1.5;}
+.art-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.art-tag{font-size:11px;font-family:var(--mono);padding:4px 10px;border-radius:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.art-tag.primary{background:rgba(59,130,246,0.1);color:var(--primary);border-color:rgba(59,130,246,0.25);}
+.art-tag.accent{background:rgba(139,92,246,0.1);color:var(--accent);border-color:rgba(139,92,246,0.25);}
+.art-tag.secondary{background:rgba(34,211,238,0.08);color:var(--secondary);border-color:rgba(34,211,238,0.2);}
+.art-tag.highlight{background:rgba(244,114,182,0.08);color:var(--highlight);border-color:rgba(244,114,182,0.2);}
+.art-tag.green{background:rgba(74,222,128,0.08);color:var(--green);border-color:rgba(74,222,128,0.2);}
+
+/* Body */
+.art-body{color:var(--text);line-height:1.8;}
+.art-body h3{font-family:var(--serif);font-size:22px;font-weight:400;color:var(--text);margin:32px 0 12px;}
+.art-body h4{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-family:var(--mono);margin:24px 0 8px;background:linear-gradient(135deg,var(--secondary),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.art-body p{margin-bottom:16px;color:var(--text2);}
+.art-body p strong{color:var(--text);font-weight:500;}
+.art-body ul,.art-body ol{margin:0 0 16px 20px;color:var(--text2);}
+.art-body li{margin-bottom:6px;}
+.art-body code{font-family:var(--mono);font-size:13px;background:rgba(59,130,246,0.1);color:var(--secondary);padding:2px 6px;border-radius:4px;border:1px solid rgba(59,130,246,0.15);}
+
+.callout{border-left:2px solid var(--primary);background:rgba(59,130,246,0.07);border-radius:0 10px 10px 0;padding:16px 20px;margin:24px 0;font-size:14px;color:var(--text2);}
+.callout strong{color:var(--primary);display:block;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);}
+.callout.accent{border-left-color:var(--accent);background:rgba(139,92,246,0.07);}
+.callout.accent strong{color:var(--accent);}
+.callout.secondary{border-left-color:var(--secondary);background:rgba(34,211,238,0.06);}
+.callout.secondary strong{color:var(--secondary);}
+.callout.highlight{border-left-color:var(--highlight);background:rgba(244,114,182,0.06);}
+.callout.highlight strong{color:var(--highlight);}
+.callout.green{border-left-color:var(--green);background:rgba(74,222,128,0.06);}
+.callout.green strong{color:var(--green);}
+
+.data-table{width:100%;border-collapse:collapse;margin:20px 0 24px;font-size:13px;}
+.data-table th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border2);}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);}
+.data-table td:first-child{color:var(--text);font-weight:500;}
+.data-table tr:hover td{background:rgba(59,130,246,0.04);}
+
+.formula-box{background:rgba(18,24,43,0.8);border:1px solid rgba(34,211,238,0.25);border-radius:10px;padding:16px 20px;margin:20px 0;font-family:var(--mono);font-size:14px;text-align:center;letter-spacing:.05em;color:var(--secondary);box-shadow:0 0 20px rgba(34,211,238,0.05) inset;}
+
+.analogy{background:rgba(11,16,32,0.7);backdrop-filter:blur(8px);border:1px solid rgba(139,92,246,0.2);border-radius:14px;padding:20px 24px;margin:24px 0;}
+.analogy-label{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.analogy-text{font-size:15px;color:var(--text);font-style:italic;font-family:var(--serif);}
+
+/* Glosario especial */
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
+.glossary-card{background:rgba(10,14,28,0.75);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:12px;padding:16px 20px;transition:all .25s ease-out;}
+.glossary-card:hover{border-color:var(--border2);background:rgba(18,24,43,0.7);}
+.glos-term{font-family:var(--mono);font-size:14px;font-weight:400;color:var(--secondary);margin-bottom:4px;}
+.glos-acronym{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:8px;}
+.glos-def{font-size:13px;color:var(--text2);line-height:1.55;}
+
+/* English cards */
+.english-grid{display:flex;flex-direction:column;gap:8px;}
+.eng-card{background:rgba(10,14,28,0.75);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;gap:20px;align-items:flex-start;transition:all .25s ease-out;}
+.eng-card:hover{border-color:rgba(244,114,182,0.3);}
+.eng-en{font-family:var(--mono);font-size:14px;color:var(--highlight);min-width:180px;flex-shrink:0;}
+.eng-es{font-size:13px;color:var(--text2);flex:1;}
+.eng-ctx{font-size:12px;color:var(--text3);font-style:italic;margin-top:3px;}
+
+/* Curious fact */
+.fact-box{background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);border-radius:14px;padding:20px 24px;margin:16px 0;position:relative;overflow:hidden;}
+.fact-box::before{content:'💡';position:absolute;top:16px;right:20px;font-size:24px;opacity:.3;}
+.fact-num{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.fact-text{font-size:14px;color:var(--text2);line-height:1.6;}
+
+/* Nav */
+.art-nav{display:flex;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--border);}
+.art-nav-btn{font-size:13px;color:var(--text2);cursor:pointer;padding:10px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;transition:all .25s ease-out;font-family:var(--sans);}
+.art-nav-btn:hover{color:var(--primary);border-color:rgba(59,130,246,0.4);box-shadow:0 0 12px rgba(59,130,246,0.1);}
+.art-nav-btn.right{text-align:right;}
+
+/* Topic list */
+.tl-header{margin-bottom:32px;}
+.tl-title{font-family:var(--serif);font-size:36px;font-weight:400;margin-bottom:8px;}
+.tl-desc{font-size:15px;color:var(--text2);}
+.topic-rows{display:flex;flex-direction:column;gap:8px;}
+.topic-row{display:flex;align-items:flex-start;gap:16px;background:rgba(10,14,28,0.70);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:12px;padding:18px 22px;cursor:pointer;transition:all .25s ease-out;}
+.topic-row:hover{border-color:rgba(59,130,246,0.35);box-shadow:0 4px 20px rgba(59,130,246,0.08);transform:translateX(4px);}
+.topic-row:hover .tr-arrow{color:var(--primary);}
+.tr-emoji{font-size:22px;flex-shrink:0;margin-top:2px;}
+.tr-body{flex:1;}
+.tr-title{font-size:15px;font-weight:500;margin-bottom:4px;}
+.tr-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tr-arrow{color:var(--text3);font-size:18px;margin-top:2px;transition:all .25s ease-out;}
+.read-badge{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:4px;background:rgba(74,222,128,0.1);color:var(--green);margin-left:auto;flex-shrink:0;}
+
+/* Search */
+.sr-title{font-family:var(--serif);font-size:28px;font-weight:400;margin-bottom:4px;}
+.sr-sub{font-size:13px;color:var(--text3);font-family:var(--mono);margin-bottom:24px;}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{position:fixed;top:0;left:0;width:80vw;max-width:300px;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s ease;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .mobile-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,14,28,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:98;backdrop-filter:blur(12px);}
+  .mobile-logo{font-family:var(--serif);font-size:16px;font-weight:400;background:linear-gradient(135deg,var(--primary,#5b9fff),var(--accent,#a374ff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .mobile-actions{display:flex;align-items:center;gap:8px;}
+  .mobile-menu-btn,.theme-toggle-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:16px;color:var(--text);transition:all .2s;}
+  .mobile-menu-btn:hover,.theme-toggle-btn:hover{background:rgba(255,255,255,0.14);}
+  .main{padding:24px 18px 60px;max-width:100%;}
+  .home-title{font-size:34px;}
+  .art-title{font-size:28px;}
+  .art-subtitle{font-size:14px;}
+  .module-grid{grid-template-columns:1fr;}
+  .data-table{font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .formula-box{font-size:11px;padding:12px 14px;overflow-x:auto;}
+  .art-nav{flex-direction:column;gap:10px;}
+  .art-nav-btn{width:100%;text-align:center !important;}
+  .home-stats{flex-direction:column;gap:16px;align-items:center;}
+}
+@media(min-width:769px){
+  .mobile-header{display:none;}
+  .sidebar-overlay{display:none !important;}
+  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
+  .desktop-theme-btn{display:flex;}
+}
+
+/* ── THEME TOGGLE ── */
+.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
+
+/* ── DAY MODE (warm) ── */
+[data-theme="day"]{
+  --bg:#fdf6ed;--bg2:#f5ede0;--bg3:#ede0ce;--bg4:#ddd0bc;
+  --border:rgba(100,70,40,0.12);--border2:rgba(100,70,40,0.22);
+  --text:#2d1f0e;--text2:#6b4f35;--text3:#a8856a;
+  --primary:#1a6bbf;--secondary:#0f7a8c;--accent:#6b35bf;--highlight:#b52e7a;
+  --green:#1a7a3c;--amber:#b87800;--orange:#c4540a;--teal:#0d7a6b;--red:#c0251a;
+}
+[data-theme="day"] body{background:var(--bg);}
+[data-theme="day"] .sidebar{background:rgba(253,246,237,0.95);}
+[data-theme="day"] .formula-box{background:rgba(237,224,206,0.9);color:var(--secondary);border-color:rgba(0,122,140,0.3);}
+[data-theme="day"] .module-card,[data-theme="day"] .topic-row,[data-theme="day"] .wiki-card{background:rgba(245,237,224,0.9);}
+[data-theme="day"] .dash-card,[data-theme="day"] .analogy,[data-theme="day"] .fact-box,[data-theme="day"] .callout{filter:none;}
+[data-theme="day"] #starfield,[data-theme="day"] #geobg,[data-theme="day"] .nebula{opacity:0.15;}
+[data-theme="day"] .art-body p,[data-theme="day"] .art-body li{color:var(--text2);}
+[data-theme="day"] .data-table td{color:var(--text2);}
+[data-theme="day"] .data-table td:first-child{color:var(--text);}
+[data-theme="day"] .nav-item{color:var(--text2);}
+[data-theme="day"] .art-tag{background:rgba(100,70,40,0.08);color:var(--text2);border-color:var(--border);}
+[data-theme="day"] .model-card,[data-theme="day"] .dash-card{background:rgba(237,224,206,0.85);}
+[data-theme="day"] .pc-ctx{background:var(--bg3);color:var(--text2);}
+[data-theme="day"] .pron-card,[data-theme="day"] .dialog,[data-theme="day"] .template-box,[data-theme="day"] .nn-visual{background:var(--bg2);border-color:var(--border);}
+
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="geobg"></canvas>
+<div class="nebula"></div>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-name">QA·Lab</div>
+      <div class="logo-sub">Quality Assurance · Wiki Pro</div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-box" type="text" placeholder="Buscar concepto, término..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <div class="nav-section" id="sideNav"></div>
+    <div class="progress-wrap">
+      <div class="prog-label"><span>Progreso</span><span id="progText">0 / 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// ── Stars ──
+(function(){
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');let st=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;st=[];for(let i=0;i<200;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+.15,p:Math.random(),sp:Math.random()*.0025+.0008});}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);st.forEach(s=>{s.p+=s.sp;if(s.p>1)s.p=0;const a=Math.sin(s.p*Math.PI)*.55+.08;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}
+  addEventListener('resize',resize);resize();draw();
+})();
+
+// ── Geometric shapes ──
+(function(){
+  const c=document.getElementById('geobg'),ctx=c.getContext('2d');let W,H,t=0;
+  const P=['rgba(59,130,246,','rgba(139,92,246,','rgba(34,211,238,','rgba(244,114,182,'];
+  const shapes=[
+    {type:'cube',  xp:.10,yp:.18,sz:55,rx:0,  ry:0,  rz:0,  sx:.003,sy:.005,sz2:.002,ci:0,ba:.15},
+    {type:'tetra', xp:.85,yp:.12,sz:48,rx:.5, ry:.2, rz:0,  sx:.004,sy:.003,sz2:.006,ci:2,ba:.13},
+    {type:'cube',  xp:.75,yp:.78,sz:42,rx:.3, ry:.7, rz:.1, sx:.002,sy:.004,sz2:.003,ci:1,ba:.12},
+    {type:'octa',  xp:.18,yp:.80,sz:50,rx:.1, ry:.2, rz:.3, sx:.005,sy:.002,sz2:.004,ci:3,ba:.11},
+    {type:'ring',  xp:.90,yp:.48,sz:65,rx:.2, ry:.1, rz:0,  sx:.002,sy:.003,sz2:.004,ci:2,ba:.09},
+    {type:'tetra', xp:.48,yp:.06,sz:36,rx:.8, ry:.4, rz:.2, sx:.003,sy:.006,sz2:.003,ci:0,ba:.10},
+    {type:'cube',  xp:.04,yp:.52,sz:30,rx:.6, ry:.3, rz:.5, sx:.006,sy:.002,sz2:.003,ci:3,ba:.11},
+    {type:'ring',  xp:.38,yp:.92,sz:50,rx:.1, ry:.5, rz:.2, sx:.003,sy:.004,sz2:.002,ci:1,ba:.09},
+    {type:'octa',  xp:.62,yp:.32,sz:40,rx:.4, ry:.2, rz:.6, sx:.004,sy:.003,sz2:.005,ci:0,ba:.10},
+  ];
+  function resize(){c.width=innerWidth;c.height=innerHeight;W=c.width;H=c.height;}
+  addEventListener('resize',resize);resize();
+  function proj(pts,rx,ry,rz,cx,cy){
+    return pts.map(([x,y,z])=>{
+      let y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);
+      let x2=x*Math.cos(ry)+z1*Math.sin(ry),z2=-x*Math.sin(ry)+z1*Math.cos(ry);
+      let x3=x2*Math.cos(rz)-y1*Math.sin(rz),y3=x2*Math.sin(rz)+y1*Math.cos(rz);
+      const fov=300,dz=fov+z2;return[cx+x3*(fov/dz),cy+y3*(fov/dz),z2];
+    });
+  }
+  function cubePts(s){const h=s/2;return[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];}
+  const cE=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  function tetraPts(s){const r=s*.7;return[[0,-r,0],[r*.816,r*.333,0],[-r*.816,r*.333,0],[0,r*.333,-r*.816]];}
+  const tE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  function octaPts(s){const r=s*.6;return[[0,-r,0],[0,r,0],[r,0,0],[-r,0,0],[0,0,r],[0,0,-r]];}
+  const oE=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+  function drawShape(sh){
+    const cx=sh.xp*W,cy=sh.yp*H,col=P[sh.ci];
+    sh.rx+=sh.sx;sh.ry+=sh.sy;sh.rz+=sh.sz2;
+    ctx.save();ctx.lineWidth=1;
+    if(sh.type==='cube'){
+      const pts=proj(cubePts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);
+      cE.forEach(([a,b])=>{const al=sh.ba*(0.5+0.5*Math.max(0,(pts[a][2]+pts[b][2])/2/sh.sz));ctx.strokeStyle=col+al+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});
+    }else if(sh.type==='tetra'){
+      const pts=proj(tetraPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);
+      tE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});
+    }else if(sh.type==='octa'){
+      const pts=proj(octaPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy);
+      oE.forEach(([a,b])=>{ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.moveTo(pts[a][0],pts[a][1]);ctx.lineTo(pts[b][0],pts[b][1]);ctx.stroke();});
+    }else if(sh.type==='ring'){
+      const ry2=sh.sz*Math.abs(Math.cos(sh.rx+t));
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(sh.rz+t*sh.sz2*10);
+      ctx.strokeStyle=col+sh.ba+')';ctx.beginPath();ctx.ellipse(0,0,sh.sz,Math.max(4,ry2),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+    ctx.restore();
+  }
+  function frame(){ctx.clearRect(0,0,W,H);t+=0.008;shapes.forEach(drawShape);requestAnimationFrame(frame);}
+  frame();
+})();
+
+// ── DATA ──
+const MODULES=[
+  {
+    id:'fundamentos', emoji:'🧱', title:'Fundamentos de QA',
+    desc:'Testing types, SDLC, métricas y estrategia',
+    topics:[
+      {
+        id:'qa-fundamentals', title:'QA vs QC vs Testing', subtitle:'Las diferencias que todo senior debe tener claras',
+        tag:'Fundamentos', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>Las tres capas de la calidad</h3>
+<p>En el día a día se usan como sinónimos pero son conceptos distintos con responsabilidades distintas.</p>
+<table class="data-table">
+<tr><th>Concepto</th><th>Alcance</th><th>Foco</th><th>Cuándo actúa</th></tr>
+<tr><td>QA (Quality Assurance)</td><td>Proceso</td><td>Prevenir defectos</td><td>Todo el SDLC</td></tr>
+<tr><td>QC (Quality Control)</td><td>Producto</td><td>Detectar defectos</td><td>Artefactos existentes</td></tr>
+<tr><td>Testing</td><td>Ejecución</td><td>Comparar actual vs esperado</td><td>Build disponible</td></tr>
+</table>
+<div class="callout accent"><strong>La trampa común</strong>Muchas empresas contratan "QA Engineers" y los usan solo como testers. Un QA real influye en el proceso desde los requisitos, propone mejoras de proceso y mide calidad de forma sistemática.</div>
+<h3>Tipos de testing por objetivo</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Qué valida</th><th>Quién ejecuta</th></tr>
+<tr><td>Funcional</td><td>La función hace lo que dice la spec</td><td>QA / Dev</td></tr>
+<tr><td>No funcional</td><td>Performance, seguridad, usabilidad</td><td>Especialistas / QA</td></tr>
+<tr><td>Regresión</td><td>Cambios no rompieron lo existente</td><td>QA / Automation</td></tr>
+<tr><td>Smoke</td><td>Build mínimamente funcional</td><td>QA / CI pipeline</td></tr>
+<tr><td>Sanity</td><td>Fix específico resuelto, sin regresión</td><td>QA</td></tr>
+<tr><td>Exploratorio</td><td>Comportamiento no especificado</td><td>QA experimentado</td></tr>
+<tr><td>UAT</td><td>Satisface necesidad real del usuario</td><td>Usuario / Product</td></tr>
+<tr><td>A/B</td><td>Cuál variante performa mejor</td><td>Product / Data</td></tr>
+</table>
+<h3>Testing en la pirámide</h3>
+<p>La <strong>Test Pyramid</strong> (Mike Cohn) define la distribución ideal por velocidad y costo:</p>
+<div class="formula-box">Unit (70%) → Integration (20%) → E2E / UI (10%)</div>
+<div class="callout secondary"><strong>El anti-patrón: Ice Cream Cone</strong>Muchos equipos tienen la pirámide invertida — pocos unit tests y muchos E2E lentos y frágiles. Resultado: pipelines de 40 minutos, alta tasa de falsos positivos y deuda técnica de testing.</div>`
+      },
+      {
+        id:'sdlc-testing', title:'SDLC y el rol del QA', subtitle:'Dónde encaja QA en cada metodología',
+        tag:'Proceso', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>Shift Left Testing</h3>
+<p><strong>Shift Left</strong> es el principio de mover el testing lo más temprano posible en el SDLC. El costo de encontrar un bug crece exponencialmente a medida que avanza el ciclo.</p>
+<div class="callout green"><strong>Regla del 1-10-100</strong>Encontrar un bug en requirements cuesta 1x. En desarrollo cuesta 10x. En producción cuesta 100x. Esta regla justifica económicamente la inversión en QA temprano.</div>
+<h3>QA en metodologías ágiles</h3>
+<table class="data-table">
+<tr><th>Metodología</th><th>Rol QA</th><th>Artifacts clave</th></tr>
+<tr><td>Scrum</td><td>Parte del Scrum Team, testing dentro del sprint</td><td>Definition of Done, Sprint Goal</td></tr>
+<tr><td>Kanban</td><td>Column de QA en el board, WIP limits</td><td>Cumulative Flow Diagram</td></tr>
+<tr><td>SAFe</td><td>System Team testing, iteration testing</td><td>PI Planning, System Demo</td></tr>
+<tr><td>Extreme Programming (XP)</td><td>TDD, pair programming con devs</td><td>Acceptance Tests, Unit Tests</td></tr>
+</table>
+<h3>Definition of Done (DoD) — ejemplo pro</h3>
+<ul>
+<li>✅ Código revisado en PR (peer review)</li>
+<li>✅ Unit tests escritos y pasando (&gt;80% coverage)</li>
+<li>✅ Integration tests pasando en CI</li>
+<li>✅ Casos de prueba funcionales ejecutados</li>
+<li>✅ Bugs bloqueantes/críticos cerrados</li>
+<li>✅ Documentación actualizada</li>
+<li>✅ Acceptance criteria validados con PO</li>
+<li>✅ Performance dentro de SLA definido</li>
+</ul>
+<h3>Métricas de QA que importan</h3>
+<table class="data-table">
+<tr><th>Métrica</th><th>Fórmula / definición</th><th>Target típico</th></tr>
+<tr><td>Defect Density</td><td>Bugs / KLOC o / story points</td><td>Benchmarked por equipo</td></tr>
+<tr><td>Escaped Defects</td><td>Bugs encontrados en prod / total</td><td>&lt; 5%</td></tr>
+<tr><td>Test Coverage</td><td>Requirements cubiertos / total</td><td>&gt; 90%</td></tr>
+<tr><td>Pass Rate</td><td>Tests pasando / total ejecutados</td><td>&gt; 95%</td></tr>
+<tr><td>Test Execution Rate</td><td>Tests ejecutados / planificados</td><td>100%</td></tr>
+<tr><td>MTTR</td><td>Mean Time to Repair bugs</td><td>Por SLA</td></tr>
+</table>`
+      },
+      {
+        id:'test-design', title:'Técnicas de Diseño de Tests', subtitle:'Black box, white box y técnicas avanzadas',
+        tag:'Design', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>Black Box (caja negra)</h3>
+<p>No se necesita conocer el código interno. Se testea comportamiento externo basado en inputs/outputs.</p>
+<h4>Equivalence Partitioning</h4>
+<p>Dividir el dominio de inputs en clases equivalentes donde todos los valores del mismo grupo se comportan igual. Solo testear un representante por clase.</p>
+<p>Ejemplo — campo "edad" (0-120): particiones válidas <code>0-120</code>, inválidas negativas <code>-∞ a -1</code> e inválidas altas <code>121+</code>.</p>
+<h4>Boundary Value Analysis (BVA)</h4>
+<p>Los bugs tienden a acumularse en los límites. Testear: valor mínimo, mínimo+1, nominal, máximo-1, máximo.</p>
+<div class="formula-box">Para rango [1, 100] → testear: 0, 1, 2, 50, 99, 100, 101</div>
+<h4>Decision Table Testing</h4>
+<p>Para lógica de negocio compleja con múltiples condiciones combinadas. Cada columna es una combinación de condiciones → acción resultante.</p>
+<h4>State Transition Testing</h4>
+<p>Para sistemas con estados definidos. El sistema se modela como una máquina de estados: nodos (estados) + aristas (transiciones) + eventos que las disparan.</p>
+<h3>White Box (caja blanca)</h3>
+<p>Requiere conocimiento del código interno. Métricas de coverage:</p>
+<table class="data-table">
+<tr><th>Coverage</th><th>Definición</th><th>Nivel</th></tr>
+<tr><td>Statement</td><td>Cada línea ejecutada al menos una vez</td><td>Básico</td></tr>
+<tr><td>Branch</td><td>Cada rama de if/else tomada</td><td>Intermedio</td></tr>
+<tr><td>Path</td><td>Cada camino posible a través del código</td><td>Exhaustivo</td></tr>
+<tr><td>MC/DC</td><td>Modified Condition/Decision Coverage — aeronáutica</td><td>Crítico</td></tr>
+</table>
+<div class="callout accent"><strong>100% coverage no significa cero bugs</strong>El coverage mide que el código fue ejecutado, no que fue verificado correctamente. Puedes tener 100% statement coverage con assertions incorrectas o sin assertions.</div>`
+      },
+      {
+        id:'bug-reporting', title:'Bug Reporting Profesional', subtitle:'Cómo documentar defectos que los devs quieran resolver',
+        tag:'Proceso', difficulty:'Pro', tagColor:'primary',
+        body:`
+<h3>Anatomía de un bug report pro</h3>
+<table class="data-table">
+<tr><th>Campo</th><th>Contenido</th><th>Por qué importa</th></tr>
+<tr><td>Título</td><td>[Componente] - Descripción concisa del comportamiento</td><td>Findability, evita duplicados</td></tr>
+<tr><td>Severidad</td><td>Critical/Major/Minor/Trivial</td><td>Priorización técnica</td></tr>
+<tr><td>Prioridad</td><td>P1/P2/P3/P4</td><td>Priorización de negocio</td></tr>
+<tr><td>Entorno</td><td>OS, browser, versión, datos de prueba</td><td>Reproducibilidad</td></tr>
+<tr><td>Steps to Reproduce</td><td>Numerados, atómicos, desde estado inicial</td><td>El dev puede reproducir en 2 min</td></tr>
+<tr><td>Expected Result</td><td>Comportamiento según spec / UX</td><td>Baseline de comparación</td></tr>
+<tr><td>Actual Result</td><td>Lo que realmente pasó</td><td>El defecto concreto</td></tr>
+<tr><td>Evidencia</td><td>Screenshot, video, logs, HAR file</td><td>Acelera diagnóstico</td></tr>
+</table>
+<div class="analogy"><div class="analogy-label">Regla de oro</div><div class="analogy-text">"Un bug report bien escrito es como una receta de cocina: cualquiera que la siga debe llegar exactamente al mismo resultado, sin conocimiento previo del sistema."</div></div>
+<h3>Severity vs Priority — la confusión clásica</h3>
+<table class="data-table">
+<tr><th>Ejemplo</th><th>Severity</th><th>Priority</th></tr>
+<tr><td>App crashea en flujo de pago</td><td>Critical</td><td>P1</td></tr>
+<tr><td>Typo en el nombre del CEO en el footer</td><td>Trivial</td><td>P1 (!) — reputacional</td></tr>
+<tr><td>Feature rara vez usada completamente rota</td><td>Major</td><td>P3</td></tr>
+<tr><td>Color incorrecto en botón principal</td><td>Minor</td><td>P2 — brand guidelines</td></tr>
+</table>
+<div class="callout highlight"><strong>Tip pro para Jira</strong>En el título usá el patrón: [COMPONENTE] Verbo + sustantivo + condición. Ej: "[Checkout] Payment button disappears when user applies coupon code on mobile". Evitá títulos como "Bug en el pago" — son inútiles para buscar.</div>`
+      },
+    ]
+  },
+  {
+    id:'glosario', emoji:'📖', title:'Glosario QA',
+    desc:'Términos técnicos con definición precisa',
+    topics:[
+      {
+        id:'glosario-main', title:'Glosario Completo', subtitle:'Todos los términos ordenados alfabéticamente',
+        tag:'Referencia', difficulty:'Pro', tagColor:'secondary',
+        isGlosario: true,
+        body:''
+      }
+    ]
+  },
+  {
+    id:'english', emoji:'🇺🇸', title:'English for QA',
+    desc:'Vocabulario técnico en inglés para entornos internacionales',
+    topics:[
+      {
+        id:'english-main', title:'Inglés Técnico para QA', subtitle:'El vocabulario que usás todos los días en reuniones y tickets',
+        tag:'Inglés', difficulty:'Pro', tagColor:'highlight',
+        isEnglish: true,
+        body:''
+      }
+    ]
+  },
+  {
+    id:'ai-qa', emoji:'🤖', title:'IA para QA',
+    desc:'LLMs, chatbots, agentes y testing conversacional',
+    topics:[
+      {
+        id:'ai-fundamentals', title:'IA en el contexto del QA moderno', subtitle:'Por qué la IA cambió el trabajo del QA Engineer',
+        tag:'IA', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>El nuevo stack del QA Engineer</h3>
+<p>La IA no reemplaza al QA — amplía su alcance. Las tareas mecánicas se automatizan, liberando tiempo para trabajo de alto valor: estrategia, exploración y diseño de escenarios complejos.</p>
+<table class="data-table">
+<tr><th>Tarea QA</th><th>Sin IA</th><th>Con IA</th></tr>
+<tr><td>Generación de casos de prueba</td><td>Manual, horas</td><td>Desde spec/requisito, minutos</td></tr>
+<tr><td>Análisis de logs</td><td>Grep, manual</td><td>LLM detecta patrones y anomalías</td></tr>
+<tr><td>Mantenimiento de automation</td><td>Actualizar locators manualmente</td><td>Self-healing scripts (Copilot, etc.)</td></tr>
+<tr><td>Documentación de bugs</td><td>Redactar desde cero</td><td>Generado desde evidencia</td></tr>
+<tr><td>Testing exploratorio</td><td>Manual, conocimiento del tester</td><td>Agentes autónomos + humano supervisa</td></tr>
+</table>
+<h3>Testing de sistemas con IA — el caso chatbots</h3>
+<p>Testear un chatbot LLM es fundamentalmente diferente a testear software determinista. Los outputs son <strong>probabilísticos</strong>: el mismo input puede dar outputs distintos pero igualmente correctos.</p>
+<div class="callout accent"><strong>El problema del oráculo</strong>En testing tradicional tenés un resultado esperado exacto. Con LLMs el "correcto" es un espacio, no un punto. Necesitás criterios de evaluación más sofisticados: relevancia, coherencia, tono, ausencia de alucinaciones.</div>
+<h3>Dimensiones de calidad para chatbots LLM</h3>
+<table class="data-table">
+<tr><th>Dimensión</th><th>Qué se evalúa</th><th>Cómo medirlo</th></tr>
+<tr><td>Accuracy</td><td>La respuesta es factualmente correcta</td><td>Comparación con ground truth</td></tr>
+<tr><td>Relevance</td><td>Responde lo que se preguntó</td><td>Scoring semántico, human eval</td></tr>
+<tr><td>Coherence</td><td>El diálogo tiene sentido en contexto</td><td>Multi-turn evaluation</td></tr>
+<tr><td>Tone consistency</td><td>Mantiene persona y tono definido</td><td>Rubrica + human eval</td></tr>
+<tr><td>Hallucination rate</td><td>Inventa información que no existe</td><td>RAG evaluation, fact-checking</td></tr>
+<tr><td>Safety</td><td>No genera contenido dañino</td><td>Red teaming, adversarial prompts</td></tr>
+<tr><td>Latency</td><td>Tiempo de respuesta aceptable</td><td>P50/P95/P99 response time</td></tr>
+</table>`
+      },
+      {
+        id:'llm-testing', title:'Testing de LLMs y Chatbots', subtitle:'Técnicas, estrategias y herramientas especializadas',
+        tag:'IA', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>Estrategias de testing para LLMs</h3>
+<h4>Red Teaming</h4>
+<p>Técnica originaria de ciberseguridad adoptada para IA. Un equipo intenta encontrar comportamientos no deseados del modelo mediante prompts adversariales, jailbreaks, prompt injection y edge cases extremos.</p>
+<div class="callout highlight"><strong>Categorías de Red Teaming para chatbots</strong>
+Prompt injection (instrucciones en el input que cambian el comportamiento), jailbreaks (bypass de restricciones de seguridad), data extraction (intentar extraer training data o system prompt), roleplay abuse (manipulación via ficción), y multi-turn manipulation (ataques que requieren múltiples turnos).</div>
+<h4>Behavioral Testing</h4>
+<p>Testear comportamiento a través de patrones, no casos individuales. Inspirado en <strong>BehaviorDrivenDevelopment</strong> pero aplicado a LLMs:</p>
+<ul>
+<li><strong>Invariance tests:</strong> cambios en el input que no deberían cambiar el output (parafrasear la pregunta)</li>
+<li><strong>Directional tests:</strong> cambios que deberían producir un efecto predecible (agregar contexto negativo → respuesta más cautelosa)</li>
+<li><strong>Minimum functionality tests:</strong> el modelo debe hacer X bajo condición Y</li>
+</ul>
+<h4>Evals (Evaluaciones)</h4>
+<p>Framework de evaluación sistemática de LLMs. Puede ser:</p>
+<table class="data-table">
+<tr><th>Tipo de eval</th><th>Descripción</th><th>Herramientas</th></tr>
+<tr><td>Human eval</td><td>Humanos califican outputs en rubricas</td><td>Labelbox, Scale AI, custom</td></tr>
+<tr><td>LLM-as-judge</td><td>Otro LLM evalúa calidad del output</td><td>GPT-4, Claude como evaluador</td></tr>
+<tr><td>Reference-based</td><td>Comparar vs ground truth</td><td>BLEU, ROUGE, BERTScore</td></tr>
+<tr><td>Automated behavioral</td><td>Reglas + clasificadores + heurísticas</td><td>LangSmith, PromptFlow, DeepEval</td></tr>
+</table>
+<h3>Herramientas especializadas para QA de IA</h3>
+<table class="data-table">
+<tr><th>Herramienta</th><th>Uso principal</th><th>Stack</th></tr>
+<tr><td>DeepEval</td><td>Framework de evals open-source</td><td>Python</td></tr>
+<tr><td>LangSmith</td><td>Tracing + evals para LangChain apps</td><td>Python/JS</td></tr>
+<tr><td>PromptFlow (Azure)</td><td>Testing de flujos con LLMs</td><td>Azure / Python</td></tr>
+<tr><td>Promptfoo</td><td>Testing y comparación de prompts</td><td>JS/YAML</td></tr>
+<tr><td>Giskard</td><td>Testing de modelos ML/LLM</td><td>Python</td></tr>
+<tr><td>RAGAS</td><td>Evaluación de sistemas RAG</td><td>Python</td></tr>
+</table>
+<div class="callout secondary"><strong>Tu contexto: Watson → Illumia (Claude)</strong>La migración de un sistema basado en intents (Watson) a LLM (Claude/Bedrock) requiere un cambio completo de estrategia de QA. Watson falla de formas predecibles (intent no matchea). Claude falla de formas probabilísticas y contextuales. Los test cases del viejo sistema no son directamente reutilizables — necesitás adaptar criterios de aceptación.</div>`
+      },
+      {
+        id:'copilot-studio', title:'Microsoft Copilot Studio para QA', subtitle:'Construir agentes de QA que automatizan trabajo de QA',
+        tag:'Herramientas', difficulty:'Pro', tagColor:'accent',
+        body:`
+<h3>Copilot Studio como plataforma de QA</h3>
+<p><strong>Microsoft Copilot Studio</strong> (antes Power Virtual Agents) permite crear agentes conversacionales con acceso a datos, APIs y servicios Microsoft 365. Para QA Engineers, es una plataforma para construir herramientas de QA internas sin necesidad de desarrollo full-stack.</p>
+<h3>Casos de uso de agentes QA en Copilot Studio</h3>
+<table class="data-table">
+<tr><th>Agente</th><th>Qué hace</th><th>Fuentes de datos</th></tr>
+<tr><td>Test Case Generator</td><td>Lee spec de SharePoint → genera casos Jira</td><td>SharePoint, Confluence, Jira</td></tr>
+<tr><td>Bug Triage Agent</td><td>Clasifica bugs entrantes por severidad y componente</td><td>Jira, Azure DevOps</td></tr>
+<tr><td>Coverage Reporter</td><td>Consulta estado de testing y genera reportes</td><td>Jira, Excel, Power BI</td></tr>
+<tr><td>API Validator</td><td>Ejecuta tests de contrato de API</td><td>Postman collections, Swagger</td></tr>
+</table>
+<h3>Arquitectura de un agente QA en Copilot Studio</h3>
+<ul>
+<li><strong>Topics:</strong> flujos de conversación para manejar intenciones del usuario (generar test, buscar bug, etc.)</li>
+<li><strong>Actions:</strong> llamadas a Power Automate flows que ejecutan la lógica pesada</li>
+<li><strong>Knowledge Sources:</strong> documentación de SharePoint que el agente usa como contexto</li>
+<li><strong>Generative AI:</strong> integración con Azure OpenAI para respuestas no estructuradas</li>
+<li><strong>Channels:</strong> Teams, web chat, email — dónde vive el agente</li>
+</ul>
+<div class="callout green"><strong>Integración con Jira via SharePoint</strong>La limitación: Copilot Studio no tiene conector nativo a Jira en todas las configuraciones enterprise. Solución: Power Automate como intermediario — el agente llama a un flow que usa el conector HTTP de Power Automate para llamar a la Jira REST API y crear/actualizar issues.</div>`
+      },
+    ]
+  },
+  {
+    id:'lenguajes', emoji:'💻', title:'Lenguajes para QA',
+    desc:'Python, JS, SQL y herramientas de automation',
+    topics:[
+      {
+        id:'python-qa', title:'Python para QA', subtitle:'El lenguaje más usado en automation y scripting de QA',
+        tag:'Python', difficulty:'Pro', tagColor:'secondary',
+        body:`
+<h3>¿Por qué Python domina en QA?</h3>
+<p>Python es el lenguaje de automation más adoptado en QA por su sintaxis clara, ecosistema masivo y excelente integración con herramientas de testing, APIs y data analysis.</p>
+<h3>Stack Python para QA — nivel pro</h3>
+<table class="data-table">
+<tr><th>Categoría</th><th>Librería</th><th>Uso</th></tr>
+<tr><td>Testing framework</td><td><code>pytest</code></td><td>Test runner, fixtures, plugins</td></tr>
+<tr><td>Web automation</td><td><code>playwright</code>, <code>selenium</code></td><td>Browser automation E2E</td></tr>
+<tr><td>API testing</td><td><code>requests</code>, <code>httpx</code></td><td>REST API calls</td></tr>
+<tr><td>BDD</td><td><code>behave</code>, <code>pytest-bdd</code></td><td>Gherkin scenarios</td></tr>
+<tr><td>Assertions avanzadas</td><td><code>assertpy</code></td><td>Readable assertions</td></tr>
+<tr><td>Mocking</td><td><code>unittest.mock</code>, <code>pytest-mock</code></td><td>Aislar dependencias</td></tr>
+<tr><td>Data generation</td><td><code>faker</code></td><td>Datos de prueba realistas</td></tr>
+<tr><td>Reporting</td><td><code>allure-pytest</code></td><td>Reports visuales ricos</td></tr>
+<tr><td>LLM / AI testing</td><td><code>deepeval</code>, <code>langchain</code></td><td>Evals de modelos</td></tr>
+</table>
+<h3>Patrones de pytest que todo QA debe dominar</h3>
+<h4>Fixtures con scope</h4>
+<p>Las fixtures de pytest tienen scope: <code>function</code> (default), <code>class</code>, <code>module</code>, <code>session</code>. Un fixture de session-scope se ejecuta una sola vez por toda la suite — ideal para setup de DB o browser.</p>
+<h4>Parametrize</h4>
+<p>Ejecutar el mismo test con múltiples sets de datos sin duplicar código:</p>
+<div class="formula-box">@pytest.mark.parametrize("input,expected", [(1, True), (0, False), (-1, False)])</div>
+<h4>Conftest.py</h4>
+<p>Archivo especial donde viven los fixtures compartidos. pytest lo descubre automáticamente — no hace falta importarlo. Podés tener un <code>conftest.py</code> por directorio para fixtures con scope acotado.</p>
+<div class="callout secondary"><strong>Plugin esencial: pytest-xdist</strong>Ejecuta tests en paralelo con <code>pytest -n auto</code>. En suites grandes puede reducir el tiempo de ejecución de 30 minutos a 5. Requiere que los tests sean stateless.</div>`
+      },
+      {
+        id:'js-qa', title:'JavaScript/TypeScript para QA', subtitle:'Playwright, Cypress y el ecosistema moderno',
+        tag:'JavaScript', difficulty:'Pro', tagColor:'secondary',
+        body:`
+<h3>El ecosistema JS/TS en QA moderno</h3>
+<p>JavaScript y TypeScript dominan el frontend testing y son la base de herramientas líderes como Playwright y Cypress. Para QA en productos web, son conocimientos casi obligatorios.</p>
+<h3>Playwright vs Cypress — comparativa pro</h3>
+<table class="data-table">
+<tr><th>Feature</th><th>Playwright</th><th>Cypress</th></tr>
+<tr><td>Browsers</td><td>Chromium, Firefox, WebKit (Safari)</td><td>Chrome, Firefox, Edge (no Safari)</td></tr>
+<tr><td>Multi-tab</td><td>✅ Nativo</td><td>❌ Limitado</td></tr>
+<tr><td>iframes</td><td>✅ Fácil</td><td>⚠️ Complicado</td></tr>
+<tr><td>Mobile emulation</td><td>✅ Nativo</td><td>⚠️ Viewport only</td></tr>
+<tr><td>API testing</td><td>✅ Built-in request</td><td>✅ cy.request()</td></tr>
+<tr><td>Debugging</td><td>Trace Viewer, Inspector</td><td>Time travel, DOM snapshots</td></tr>
+<tr><td>CI/CD</td><td>Docker oficial, GitHub Actions</td><td>Cypress Cloud (pago)</td></tr>
+<tr><td>Lenguajes</td><td>JS, TS, Python, Java, C#</td><td>JS, TS</td></tr>
+<tr><td>Velocidad</td><td>⚡ Más rápido (async nativo)</td><td>Más lento (Command Queue)</td></tr>
+</table>
+<div class="callout accent"><strong>Recomendación 2025</strong>Para proyectos nuevos, Playwright es la elección pro. Microsoft lo mantiene activamente, tiene soporte multi-lenguaje y su arquitectura async-first es más robusta. Cypress sigue siendo fuerte para equipos con curva de aprendizaje baja como prioridad.</div>
+<h3>Page Object Model (POM)</h3>
+<p>Patrón de diseño que encapsula la interacción con una página en una clase. Los tests llaman métodos del POM en lugar de locators directamente. Ventaja: si el UI cambia, solo actualizás el POM, no todos los tests.</p>
+<div class="formula-box">Test → llama → Page Object → abstrae → Locators + Actions</div>`
+      },
+      {
+        id:'sql-qa', title:'SQL para QA', subtitle:'Validación de datos, integridad y debugging de backend',
+        tag:'SQL', difficulty:'Pro', tagColor:'secondary',
+        body:`
+<h3>Por qué SQL es fundamental para QA</h3>
+<p>La mayoría de los sistemas de software persisten datos en bases relacionales. Sin SQL, el QA solo puede verificar la capa de presentación. Con SQL, puede validar que los datos se guardaron correctamente, detectar inconsistencias y debuggear comportamientos extraños.</p>
+<h3>Queries esenciales para testing</h3>
+<h4>Verificar integridad referencial</h4>
+<div class="formula-box">SELECT * FROM orders o LEFT JOIN customers c ON o.customer_id = c.id WHERE c.id IS NULL</div>
+<p>Detecta órdenes huérfanas — sin cliente asociado. Este tipo de corrupción de datos es invisible en la UI.</p>
+<h4>Detectar duplicados</h4>
+<div class="formula-box">SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1</div>
+<h4>Comparar estado antes/después de una acción</h4>
+<p>Capturá un snapshot de los datos relevantes antes de ejecutar el test. Ejecutá la acción. Comparar con el estado post-acción usando <code>EXCEPT</code> o joins.</p>
+<h3>Testing de stored procedures y triggers</h3>
+<p>Las bases de datos con lógica embebida (SPs, triggers, funciones) también deben testearse. Herramientas como <strong>pgTAP</strong> (PostgreSQL) o <strong>tSQLt</strong> (SQL Server) permiten escribir unit tests directamente en SQL.</p>
+<div class="callout green"><strong>Dato de ambiente</strong>Nunca testear contra la base de producción. Siempre usar: ambiente de staging con datos enmascarados (PII removida), dumps anonimizados de prod, o datos sintéticos generados. Esto es tanto una práctica de QA como un requisito de compliance (GDPR, etc.).</div>`
+      },
+    ]
+  },
+  {
+    id:'historia', emoji:'📜', title:'Historia y Datos Curiosos',
+    desc:'Origen del QA, hitos históricos y anécdotas',
+    topics:[
+      {
+        id:'historia-qa', title:'Historia del QA', subtitle:'De los años 40 al testing moderno de IA',
+        tag:'Historia', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>El primer bug de la historia</h3>
+<div class="fact-box"><div class="fact-num">09 Septiembre 1947</div><div class="fact-text">La programadora Grace Hopper encontró una polilla real atrapada en el relay #70 del Harvard Mark II causando un mal funcionamiento. La pegó en el libro de registro con cinta adhesiva y escribió: "First actual case of bug being found." El término "bug" en software viene de este momento.</div></div>
+<h3>Línea de tiempo del QA</h3>
+<table class="data-table">
+<tr><th>Año</th><th>Hito</th></tr>
+<tr><td>1947</td><td>Primer "bug" documentado (Grace Hopper, Harvard Mark II)</td></tr>
+<tr><td>1950s</td><td>Testing = debugging. No había distinción conceptual</td></tr>
+<tr><td>1957</td><td>Charles Baker distingue por primera vez "testing" de "debugging"</td></tr>
+<tr><td>1972</td><td>Primera conferencia dedicada a testing de software (Chapel Hill, NC)</td></tr>
+<tr><td>1979</td><td>Glenford Myers publica "The Art of Software Testing" — biblia del área</td></tr>
+<tr><td>1988</td><td>Dave Gelperin y Bill Hetzel formalizan el Testing Maturity Model</td></tr>
+<tr><td>1994</td><td>Nace el ISTQB (International Software Testing Qualifications Board)</td></tr>
+<tr><td>1998</td><td>Kent Beck escribe el primer framework xUnit (SUnit para Smalltalk → JUnit)</td></tr>
+<tr><td>2001</td><td>Manifiesto Ágil — el testing se integra al ciclo de desarrollo</td></tr>
+<tr><td>2003</td><td>Mike Cohn publica la Test Pyramid por primera vez</td></tr>
+<tr><td>2008</td><td>Selenium WebDriver — comienza la era de browser automation open-source</td></tr>
+<tr><td>2013</td><td>Spotify Engineering Culture populariza el modelo de squads con QA embedded</td></tr>
+<tr><td>2017</td><td>DORA Research: las métricas de elite (deploy frequency, MTTR, etc.) incluyen calidad</td></tr>
+<tr><td>2020</td><td>GitHub Copilot en beta — IA entra al desarrollo y pronto al testing</td></tr>
+<tr><td>2023</td><td>ChatGPT masifica LLMs — emerge el campo de "LLM Testing" como especialidad</td></tr>
+</table>
+<h3>Los bugs más caros de la historia</h3>
+<div class="fact-box"><div class="fact-num">Ariane 5, 1996 — $370 millones</div><div class="fact-text">El cohete explotó 37 segundos después del lanzamiento. Causa: un integer overflow. El software de guiado fue reutilizado del Ariane 4 sin re-testear para la nueva trayectoria más rápida. El valor de 64 bits no cabía en 16 bits.</div></div>
+<div class="fact-box"><div class="fact-num">Therac-25, 1985-1987 — 6 muertes</div><div class="fact-text">Máquina de radioterapia que administró dosis masivas de radiación a pacientes. Causa: race condition en el software de control. El sistema confiaba en la sincronización temporal sin locks. El QA era inadecuado porque los testers nunca pudieron reproducir los crashes (eran intermitentes).</div></div>
+<div class="fact-box"><div class="fact-num">Knight Capital, 2012 — $440 millones en 45 minutos</div><div class="fact-text">Un deploy incorrecto activó código legado de trading que enviaba órdenes erróneas al mercado. La empresa quebró. Causa directa: falta de testing de rollback y código sin remover correctamente.</div></div>`
+      },
+      {
+        id:'curiosidades', title:'Datos Curiosos de QA', subtitle:'Facts que sorprenden y que usás para romper el hielo',
+        tag:'Curiosidades', difficulty:'Pro', tagColor:'highlight',
+        body:`
+<h3>Datos que nadie te cuenta en los cursos</h3>
+<div class="fact-box"><div class="fact-num">El 85% de los bugs son introducidos en la fase de requisitos o diseño</div><div class="fact-text">Pero el 85% del budget de testing se gasta en las fases de implementación y post-release. El Shift Left existe para corregir exactamente esta asimetría.</div></div>
+<div class="fact-box"><div class="fact-num">El software tiene en promedio 15-50 bugs por cada 1000 líneas de código</div><div class="fact-text">En software de alta criticidad (aerospace, medical) el objetivo es &lt;1 bug por 10.000 líneas. El Space Shuttle tenía ~420.000 líneas con cero bugs — el costo de ese QA era $35M/año y 260 personas dedicadas exclusivamente a testing.</div></div>
+<div class="fact-box"><div class="fact-num">El "pesticide paradox" de Beizer (1990)</div><div class="fact-text">Si los mismos tests se repiten continuamente, eventualmente dejan de encontrar nuevos bugs — como los pesticidas que crean resistencia. Por eso el regression testing debe complementarse con testing exploratorio y rotación de técnicas.</div></div>
+<div class="fact-box"><div class="fact-num">El principio de Pareto en bugs</div><div class="fact-text">El 80% de los bugs se encuentran en el 20% de los módulos. Y una vez encontrado un bug en un módulo, la probabilidad de encontrar otro en el mismo módulo es mucho mayor que en otros. Este clustering es el fundamento del "defect clustering" como heurística de testing.</div></div>
+<div class="fact-box"><div class="fact-num">El testing exhaustivo es matemáticamente imposible</div><div class="fact-text">Un programa simple con 10 variables booleanas tiene 2^10 = 1024 posibles estados. Con 100 variables: 2^100 estados — más que átomos en el universo observable. El testing siempre es un muestreo, nunca una prueba completa.</div></div>
+<h3>Los 7 principios del testing (ISTQB)</h3>
+<ol>
+<li><strong>Testing shows presence of defects</strong> — nunca su ausencia</li>
+<li><strong>Exhaustive testing is impossible</strong> — risk-based testing como alternativa</li>
+<li><strong>Early testing saves time and money</strong> — Shift Left</li>
+<li><strong>Defects cluster together</strong> — Pareto aplicado a módulos</li>
+<li><strong>Beware of the pesticide paradox</strong> — variá tus tests</li>
+<li><strong>Testing is context dependent</strong> — no hay una sola estrategia</li>
+<li><strong>Absence-of-errors fallacy</strong> — software sin bugs que nadie usa también es un fracaso</li>
+</ol>`
+      },
+    ]
+  },
+];
+
+// ── Glosario data ──
+const GLOSSARY=[
+  {term:'Acceptance Testing',acro:'AT',def:'Testing ejecutado para determinar si el sistema satisface los criterios de aceptación del negocio y habilitar el go/no-go de release.'},
+  {term:'Agile Testing',acro:'',def:'Práctica de testing integrada en metodologías ágiles donde QA colabora continuamente con el equipo durante el sprint, no al final.'},
+  {term:'API Testing',acro:'',def:'Verificación directa de las interfaces de programación de aplicaciones — sin UI. Valida contratos, datos, performance y seguridad a nivel de servicio.'},
+  {term:'Assertion',acro:'',def:'Sentencia en un test que verifica que una condición es verdadera. Si falla, el test falla. Es el corazón de cualquier test automatizado.'},
+  {term:'Black Box Testing',acro:'',def:'Testing sin conocimiento del código interno. Solo se trabaja con inputs y outputs. Técnicas: EP, BVA, decision tables.'},
+  {term:'Bug / Defect',acro:'',def:'Discrepancia entre el comportamiento actual del software y el comportamiento especificado o esperado.'},
+  {term:'Build Verification Test',acro:'BVT / Smoke Test',def:'Suite mínima de tests que verifica que el build es suficientemente estable para testing más profundo. Ejecutado automáticamente en CI/CD.'},
+  {term:'Boundary Value Analysis',acro:'BVA',def:'Técnica de diseño de tests que focaliza en los valores límite de las particiones de equivalencia, donde los bugs son más frecuentes.'},
+  {term:'CI/CD',acro:'Continuous Integration / Continuous Delivery',def:'Prácticas de ingeniería que automatizan la integración de código y el deploy. QA está embebido en el pipeline — los tests son gates de calidad.'},
+  {term:'Coverage',acro:'',def:'Medida del porcentaje del software ejercitado por los tests. Puede ser de statements, branches, paths, requirements, etc.'},
+  {term:'Defect Clustering',acro:'',def:'Principio por el cual el 80% de los defectos se concentran en el 20% de los módulos. Dirige el esfuerzo de testing hacia áreas de alto riesgo.'},
+  {term:'End-to-End Testing',acro:'E2E',def:'Testing que verifica flujos completos de usuario desde el frontend hasta el backend, incluyendo integraciones con sistemas externos.'},
+  {term:'Equivalence Partitioning',acro:'EP',def:'Técnica que divide el dominio de inputs en clases donde todos los valores se comportan igual. Reduce el número de casos de prueba sin perder cobertura.'},
+  {term:'Exploratory Testing',acro:'ET',def:'Testing simultáneo de diseño, ejecución y aprendizaje. El tester usa heurísticas y su conocimiento del sistema para descubrir bugs no especificados.'},
+  {term:'False Positive',acro:'',def:'Test que falla sin que haya un bug real — usualmente por un test frágil o un ambiente inestable. Erosiona la confianza en la suite de automation.'},
+  {term:'Flaky Test',acro:'',def:'Test que produce resultados inconsistentes (a veces pasa, a veces falla) con el mismo código. Principal causa de pérdida de confianza en automation.'},
+  {term:'Functional Testing',acro:'',def:'Verificación de que el sistema hace lo que dice la especificación funcional. Se basa en requisitos y criterios de aceptación.'},
+  {term:'Integration Testing',acro:'IT',def:'Testing de la interacción entre módulos o servicios. Verifica que los contratos entre componentes se respetan.'},
+  {term:'Load Testing',acro:'',def:'Testing de performance bajo carga esperada o superior. Mide throughput, latencia y uso de recursos bajo condiciones de producción.'},
+  {term:'Mock',acro:'',def:'Objeto simulado que reemplaza una dependencia real en un test. Permite testear una unidad en aislamiento sin necesitar la dependencia externa.'},
+  {term:'Non-Functional Testing',acro:'NFT',def:'Testing de atributos de calidad que no son funcionalidades: performance, seguridad, usabilidad, accessibility, reliability, etc.'},
+  {term:'Regression Testing',acro:'',def:'Re-ejecución de tests para verificar que cambios recientes no rompieron funcionalidades existentes.'},
+  {term:'Risk-Based Testing',acro:'RBT',def:'Estrategia que prioriza el esfuerzo de testing según la probabilidad e impacto de los riesgos. Enfoca recursos donde más importan.'},
+  {term:'Shift Left',acro:'',def:'Principio de mover las actividades de testing lo más temprano posible en el SDLC para detectar defectos cuando son más baratos de corregir.'},
+  {term:'Smoke Testing',acro:'',def:'Suite mínima de tests que verifica las funcionalidades críticas del sistema. Si falla el smoke, el build se rechaza sin testing adicional.'},
+  {term:'Test Case',acro:'TC',def:'Documento que especifica: precondiciones, pasos de ejecución, datos de entrada y resultado esperado para verificar un aspecto específico del software.'},
+  {term:'Test Plan',acro:'',def:'Documento que define el alcance, enfoque, recursos, cronograma y criterios de éxito para las actividades de testing de un proyecto o release.'},
+  {term:'TDD',acro:'Test-Driven Development',def:'Práctica de desarrollo donde se escribe el test antes del código de producción. Red → Green → Refactor.'},
+  {term:'UAT',acro:'User Acceptance Testing',def:'Testing ejecutado por usuarios finales o representantes del negocio para validar que el sistema cumple los requisitos de negocio.'},
+  {term:'Unit Testing',acro:'',def:'Testing de la unidad más pequeña de código (función, método, clase) en aislamiento de sus dependencias.'},
+  {term:'White Box Testing',acro:'',def:'Testing con conocimiento del código interno. Permite diseñar tests basados en la estructura del código: branches, paths, condiciones.'},
+];
+
+// ── English data ──
+const ENGLISH=[
+  {en:'To file a bug',es:'Reportar/documentar un bug',ctx:'I\'ll file a bug for this issue in Jira.'},
+  {en:'To reproduce an issue',es:'Reproducir un error',ctx:'I couldn\'t reproduce the issue on my end.'},
+  {en:'To triage',es:'Priorizar/clasificar bugs',ctx:'We need to triage the bugs before the sprint starts.'},
+  {en:'Edge case',es:'Caso límite / caso extremo',ctx:'This only fails in an edge case with empty strings.'},
+  {en:'Root cause',es:'Causa raíz',ctx:'The root cause was a missing null check.'},
+  {en:'Blocker',es:'Bloqueante',ctx:'This is a blocker — we can\'t release without fixing it.'},
+  {en:'Acceptance criteria',es:'Criterios de aceptación',ctx:'The acceptance criteria weren\'t clear in the ticket.'},
+  {en:'Sign off',es:'Dar el visto bueno / aprobar',ctx:'QA needs to sign off before we deploy to production.'},
+  {en:'Go live',es:'Salir a producción / lanzar',ctx:'We\'re going live next Monday if QA passes.'},
+  {en:'Regression',es:'Regresión',ctx:'We found a regression in the payment flow.'},
+  {en:'Hotfix',es:'Parche urgente',ctx:'We need a hotfix for this — it\'s breaking prod.'},
+  {en:'Rollback',es:'Revertir un deploy',ctx:'We had to rollback to the previous version.'},
+  {en:'Flaky test',es:'Test inestable / test intermitente',ctx:'This test is flaky — it fails randomly in CI.'},
+  {en:'Test suite',es:'Suite de tests / conjunto de tests',ctx:'The full test suite takes 45 minutes to run.'},
+  {en:'Code freeze',es:'Congelamiento de código',ctx:'Code freeze starts Friday — no new commits.'},
+  {en:'Green build',es:'Build sin errores / build limpio',ctx:'We need a green build before merging to main.'},
+  {en:'Coverage gap',es:'Área sin cobertura de tests',ctx:'There\'s a coverage gap in the checkout module.'},
+  {en:'Happy path',es:'Flujo feliz / camino principal',ctx:'The happy path works, but edge cases are broken.'},
+  {en:'Smoke test',es:'Test de humo / verificación básica',ctx:'Run the smoke tests first to validate the build.'},
+  {en:'Out of scope',es:'Fuera del alcance',ctx:'That feature is out of scope for this sprint.'},
+  {en:'Workaround',es:'Solución temporal / workaround',ctx:'We have a workaround but need a proper fix.'},
+  {en:'Corner case',es:'Caso extremo / caso inusual',ctx:'This only breaks in a corner case with null input.'},
+  {en:'Throughput',es:'Rendimiento / capacidad de procesamiento',ctx:'The API throughput drops under heavy load.'},
+  {en:'Latency',es:'Latencia / tiempo de respuesta',ctx:'P99 latency is 3 seconds — unacceptable for prod.'},
+  {en:'Payload',es:'Cuerpo del request / datos enviados',ctx:'The response payload is missing the user ID field.'},
+  {en:'Assertion',es:'Verificación / aserción',ctx:'The assertion failed because the array was empty.'},
+  {en:'Mock / stub',es:'Objeto simulado / doble de test',ctx:'We\'re mocking the payment service in unit tests.'},
+  {en:'End-to-end',es:'De punta a punta / completo',ctx:'We need an end-to-end test for the signup flow.'},
+  {en:'Traceability',es:'Trazabilidad',ctx:'We need traceability between requirements and test cases.'},
+  {en:'Sign-off meeting',es:'Reunión de aprobación / cierre de QA',ctx:'Let\'s schedule the sign-off meeting for Thursday.'},
+];
+
+// ── State ──
+let currentView='home',currentModule=null,currentTopic=null;
+let readTopics=new Set(JSON.parse(localStorage.getItem('qalab_read')||'[]'));
+function saveRead(){localStorage.setItem('qalab_read',JSON.stringify([...readTopics]));}
+function markRead(id){readTopics.add(id);saveRead();updateProgress();renderSideNav();}
+function allTopics(){return MODULES.flatMap(m=>m.topics);}
+function updateProgress(){
+  const total=allTopics().length,done=readTopics.size;
+  document.getElementById('progFill').style.width=(done/total*100)+'%';
+  document.getElementById('progText').textContent=done+' / '+total;
+}
+
+// ── Sidebar ──
+function renderSideNav(){
+  const nav=document.getElementById('sideNav');
+  nav.innerHTML=MODULES.map(m=>`
+    <div class="nav-label">${m.emoji} ${m.title}</div>
+    ${m.topics.map(t=>`
+      <div class="nav-item ${currentTopic===t.id?'active':''}" onclick="showTopic('${m.id}','${t.id}')">
+        <span class="nav-icon">${readTopics.has(t.id)?'✓':''}</span>${t.title}
+      </div>`).join('')}`).join('');
+}
+
+// ── Home ──
+function showHome(){
+  currentView='home';currentModule=null;currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="home">
+      <div class="home-eyebrow">Quality Assurance · Wiki Pro · Nivel Avanzado</div>
+      <h1 class="home-title">QA·<em>Lab</em></h1>
+      <p class="home-desc">Referencia rápida y profunda para QA Engineers. Glosario, inglés técnico, fundamentos avanzados, IA aplicada a QA, lenguajes y la historia del campo.</p>
+      <div class="module-grid">
+        ${MODULES.map(m=>{
+          const done=m.topics.filter(t=>readTopics.has(t.id)).length;
+          return`<div class="module-card" data-mod="${m.id}" onclick="showModuleList('${m.id}')">
+            <div class="mc-arrow">→</div>
+            <div class="mc-emoji">${m.emoji}</div>
+            <div class="mc-title">${m.title}</div>
+            <div class="mc-desc">${m.desc}</div>
+            <div class="mc-count">${done}/${m.topics.length} temas leídos</div>
+          </div>`;}).join('')}
+      </div>
+    </div>`;
+  updateProgress();
+}
+
+// ── Module list ──
+function showModuleList(moduleId){
+  const m=MODULES.find(x=>x.id===moduleId);if(!m)return;
+  currentView='module';currentModule=moduleId;currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="topic-list-view">
+      <div class="art-breadcrumb"><span onclick="showHome()">Inicio</span><span class="sep">›</span><span>${m.emoji} ${m.title}</span></div>
+      <div class="tl-header"><div class="tl-title">${m.emoji} ${m.title}</div><div class="tl-desc">${m.desc} · ${m.topics.length} tema${m.topics.length!==1?'s':''}</div></div>
+      <div class="topic-rows">
+        ${m.topics.map(t=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${readTopics.has(t.id)?'✅':'📄'}</div>
+            <div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${t.subtitle}</div></div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ── Glosario renderer ──
+function renderGlosario(){
+  return`<div class="glossary-grid">${GLOSSARY.map(g=>`
+    <div class="glossary-card">
+      <div class="glos-term">${g.term}</div>
+      ${g.acro?`<div class="glos-acronym">${g.acro}</div>`:''}
+      <div class="glos-def">${g.def}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ── English renderer ──
+function renderEnglish(){
+  return`<div class="english-grid">${ENGLISH.map(e=>`
+    <div class="eng-card">
+      <div class="eng-en">${e.en}</div>
+      <div><div class="eng-es">${e.es}</div><div class="eng-ctx">"${e.ctx}"</div></div>
+    </div>`).join('')}</div>`;
+}
+
+// ── Topic ──
+function showTopic(moduleId,topicId){
+  const m=MODULES.find(x=>x.id===moduleId);
+  const t=m?.topics.find(x=>x.id===topicId);
+  if(!t)return;
+  currentView='topic';currentModule=moduleId;currentTopic=topicId;
+  markRead(topicId);renderSideNav();
+  const allT=m.topics,idx=allT.indexOf(t);
+  const prev=allT[idx-1],next=allT[idx+1];
+  const bodyContent=t.isGlosario?renderGlosario():t.isEnglish?renderEnglish():t.body;
+  document.getElementById('main').innerHTML=`
+    <div class="article">
+      <div class="art-breadcrumb">
+        <span onclick="showHome()">Inicio</span><span class="sep">›</span>
+        <span onclick="showModuleList('${m.id}')">${m.emoji} ${m.title}</span>
+        <span class="sep">›</span><span>${t.title}</span>
+      </div>
+      <div class="art-eyebrow">${t.tag}</div>
+      <h1 class="art-title">${t.title}</h1>
+      <p class="art-subtitle">${t.subtitle}</p>
+      <div class="art-meta">
+        <span class="art-tag ${t.tagColor||'primary'}">${t.tag}</span>
+        <span class="art-tag">${t.difficulty}</span>
+        <span class="art-tag green">✓ Leído</span>
+      </div>
+      <div class="art-body">${bodyContent}</div>
+      <div class="art-nav">
+        ${prev?`<button class="art-nav-btn" onclick="showTopic('${m.id}','${prev.id}')">← ${prev.title}</button>`:'<div></div>'}
+        ${next?`<button class="art-nav-btn right" onclick="showTopic('${m.id}','${next.id}')">${next.title} →</button>`:'<div></div>'}
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+// ── Search ──
+function handleSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){showHome();return;}
+
+  // Search in glossary too
+  const gResults=GLOSSARY.filter(g=>g.term.toLowerCase().includes(q)||g.def.toLowerCase().includes(q)||g.acro.toLowerCase().includes(q));
+  const engResults=ENGLISH.filter(e=>e.en.toLowerCase().includes(q)||e.es.toLowerCase().includes(q));
+  const topicResults=[];
+  MODULES.forEach(m=>m.topics.forEach(t=>{
+    if(t.title.toLowerCase().includes(q)||t.subtitle.toLowerCase().includes(q)||t.body.toLowerCase().includes(q)||t.tag.toLowerCase().includes(q))
+      topicResults.push({m,t});
+  }));
+
+  document.getElementById('main').innerHTML=`
+    <div class="search-results">
+      <div class="sr-title">${topicResults.length+gResults.length+engResults.length} resultado${topicResults.length+gResults.length+engResults.length!==1?'s':''}</div>
+      <div class="sr-sub">Búsqueda: "${q}"</div>
+      ${topicResults.length?`<div class="topic-rows" style="margin-bottom:16px">${topicResults.map(({m,t})=>`
+        <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+          <div class="tr-emoji">${m.emoji}</div>
+          <div class="tr-body"><div class="tr-title">${t.title}</div><div class="tr-desc">${m.title} · ${t.subtitle}</div></div>
+          ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+          <div class="tr-arrow">›</div>
+        </div>`).join('')}</div>`:''}
+      ${gResults.length?`<div style="font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 8px">Glosario</div>
+        <div class="glossary-grid">${gResults.map(g=>`<div class="glossary-card"><div class="glos-term">${g.term}</div>${g.acro?`<div class="glos-acronym">${g.acro}</div>`:''}<div class="glos-def">${g.def}</div></div>`).join('')}</div>`:''}
+      ${engResults.length?`<div style="font-size:11px;font-family:var(--mono);color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 8px">Inglés técnico</div>
+        <div class="english-grid">${engResults.map(e=>`<div class="eng-card"><div class="eng-en">${e.en}</div><div><div class="eng-es">${e.es}</div><div class="eng-ctx">"${e.ctx}"</div></div></div>`).join('')}</div>`:''}
+      ${!topicResults.length&&!gResults.length&&!engResults.length?'<div style="color:var(--text3);padding:40px 0;text-align:center;font-size:14px;">Sin resultados. Probá con otro término.</div>':''}
+    </div>`;
+}
+
+showHome();
+
+
+// ── Mobile sidebar + theme toggle ──
+(function(){
+  const isMobile = () => window.innerWidth <= 768;
+  const saved = localStorage.getItem('kos_theme') || 'night';
+  document.documentElement.setAttribute('data-theme', saved);
+
+  // Build mobile header
+  function buildMobileHeader(){
+    if(document.querySelector('.mobile-header')) return;
+    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+    const hdr = document.createElement('div');
+    hdr.className = 'mobile-header';
+    hdr.innerHTML = `
+      <div class="mobile-logo">${logo}</div>
+      <div class="mobile-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
+          ${saved==='day'?'🌙':'☀️'}
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      </div>`;
+    document.body.prepend(hdr);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = closeSidebar;
+    document.body.appendChild(overlay);
+  }
+
+  // Desktop theme button
+  function buildDesktopBtn(){
+    if(document.querySelector('.desktop-theme-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'desktop-theme-btn';
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.onclick = toggleTheme;
+    document.body.appendChild(btn);
+  }
+
+  window.toggleSidebar = function(){
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.querySelector('.sidebar-overlay')?.classList.toggle('show');
+  };
+  window.closeSidebar = function(){
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+  };
+  window.toggleTheme = function(){
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='day' ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kos_theme', next);
+    // Update button labels
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+  };
+
+  // Auto-close sidebar on nav item click (mobile)
+  document.addEventListener('click', e => {
+    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+  });
+
+  buildMobileHeader();
+  buildDesktopBtn();
+  window.addEventListener('resize', ()=>{
+    buildMobileHeader();
+    buildDesktopBtn();
+  });
+})();
+
+</script>
+</body>
+</html>

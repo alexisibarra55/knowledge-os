@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmopedia · Wiki de Astronomía</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
+
+:root {
+  /* Deep Space Neon palette */
+  --bg: #05070d;
+  --bg2: #0b1020;
+  --bg3: #12182b;
+  --bg4: #1a2140;
+  --border:rgba(255,255,255,0.10);
+  --border2:rgba(255,255,255,0.20);
+  --text:#f0f4ff;
+  --text2:#a0aac4;
+  --text3:#525d80;
+  --primary: #3b82f6;
+  --secondary: #22d3ee;
+  --accent: #8b5cf6;
+  --highlight: #f472b6;
+  --green: #4ade80;
+
+  /* Module semantic colors */
+  --mod-universo: var(--accent);
+  --mod-universo-dim: rgba(139,92,246,0.1);
+  --mod-solar: var(--primary);
+  --mod-solar-dim: rgba(59,130,246,0.1);
+  --mod-estrellas: var(--secondary);
+  --mod-estrellas-dim: rgba(34,211,238,0.1);
+  --mod-galaxias: var(--highlight);
+  --mod-galaxias-dim: rgba(244,114,182,0.1);
+  --mod-observacion: var(--secondary);
+  --mod-observacion-dim: rgba(34,211,238,0.08);
+  --mod-conceptos: var(--accent);
+  --mod-conceptos-dim: rgba(139,92,246,0.08);
+
+  --mono: 'DM Mono', monospace;
+  --serif: 'Playfair Display', serif;
+  --sans: 'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Background layers ── */
+#starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#geobg    { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.nebula {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(59,130,246,0.08), transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(139,92,246,0.08), transparent 55%),
+    radial-gradient(circle at 55% 10%, rgba(34,211,238,0.04), transparent 45%);
+}
+
+.shell { position: relative; z-index: 1; display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: rgba(11,16,32,0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto; display: flex; flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 2px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.logo { padding: 26px 22px 20px; border-bottom: 1px solid var(--border); }
+.logo-name {
+  font-family: var(--serif); font-size: 21px; font-weight: 400; letter-spacing: -.2px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.logo-sub { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; }
+
+.search-wrap { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.search-box {
+  width: 100%; background: rgba(18,24,43,0.8); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 8px 12px 8px 34px;
+  color: var(--text); font-family: var(--sans); font-size: 13px;
+  outline: none; transition: all 0.25s ease-out;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%233b4260' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center;
+}
+.search-box:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+.search-box::placeholder { color: var(--text3); }
+
+.nav-section { padding: 6px 0; }
+.nav-label { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: .12em; text-transform: uppercase; padding: 10px 22px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 22px; font-size: 13px; color: var(--text2);
+  cursor: pointer; transition: all 0.25s ease-out;
+  border-left: 2px solid transparent; user-select: none;
+}
+.nav-item:hover { color: var(--text); background: rgba(59,130,246,0.06); }
+.nav-item.active {
+  color: var(--primary); border-left-color: var(--primary);
+  background: rgba(59,130,246,0.08);
+  box-shadow: inset 0 0 12px rgba(59,130,246,0.05);
+}
+.nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.nav-count { margin-left: auto; font-size: 10px; font-family: var(--mono); color: var(--text3); background: var(--bg4); padding: 1px 6px; border-radius: 4px; }
+
+.progress-wrap { padding: 14px 22px; border-top: 1px solid var(--border); margin-top: auto; }
+.prog-label { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.prog-bar { height: 2px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.prog-fill {
+  height: 100%; border-radius: 2px; transition: width 0.4s ease;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+/* ── Main ── */
+.main { padding: 52px 64px 80px; max-width: 820px; }
+
+/* Home */
+.home { animation: fadeUp .4s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+.home-eyebrow { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 14px; }
+.home-title {
+  font-family: var(--serif); font-size: 50px; font-weight: 400; line-height: 1.1; letter-spacing: -.5px; margin-bottom: 14px;
+}
+.home-title em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.home-desc { font-size: 16px; color: var(--text2); max-width: 460px; line-height: 1.7; margin-bottom: 36px; }
+
+/* Module cards with per-module colors */
+.module-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 40px; }
+.module-card {
+  background: rgba(11,16,32,0.6);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+  cursor: pointer; transition: all 0.25s ease-out; position: relative; overflow: hidden;
+}
+.module-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.025)); pointer-events: none; }
+.module-card[data-mod="universo"]:hover   { border-color: rgba(139,92,246,0.4); box-shadow: 0 4px 24px rgba(139,92,246,0.12), 0 0 0 1px rgba(139,92,246,0.1); transform: translateY(-3px); }
+.module-card[data-mod="sistema-solar"]:hover { border-color: rgba(59,130,246,0.4); box-shadow: 0 4px 24px rgba(59,130,246,0.12), 0 0 0 1px rgba(59,130,246,0.1); transform: translateY(-3px); }
+.module-card[data-mod="estrellas"]:hover  { border-color: rgba(34,211,238,0.4); box-shadow: 0 4px 24px rgba(34,211,238,0.12), 0 0 0 1px rgba(34,211,238,0.1); transform: translateY(-3px); }
+.module-card[data-mod="galaxias"]:hover   { border-color: rgba(244,114,182,0.4); box-shadow: 0 4px 24px rgba(244,114,182,0.12), 0 0 0 1px rgba(244,114,182,0.1); transform: translateY(-3px); }
+.module-card[data-mod="observacion"]:hover{ border-color: rgba(34,211,238,0.35); box-shadow: 0 4px 24px rgba(34,211,238,0.1), 0 0 0 1px rgba(59,130,246,0.1); transform: translateY(-3px); }
+.module-card[data-mod="conceptos"]:hover  { border-color: rgba(139,92,246,0.35); box-shadow: 0 4px 24px rgba(139,92,246,0.1), 0 0 0 1px rgba(139,92,246,0.1); transform: translateY(-3px); }
+.module-card:hover .mc-arrow { opacity: 1; transform: translateX(0); }
+.mc-emoji { font-size: 26px; margin-bottom: 10px; }
+.mc-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.mc-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.mc-count { font-size: 10px; font-family: var(--mono); color: var(--text3); margin-top: 8px; }
+.mc-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%) translateX(4px); opacity: 0; transition: all 0.25s ease-out; color: var(--primary); font-size: 16px; }
+
+/* Article */
+.article { animation: fadeUp .35s ease; }
+.art-breadcrumb { font-size: 12px; color: var(--text3); font-family: var(--mono); margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+.art-breadcrumb span { cursor: pointer; transition: color 0.2s; }
+.art-breadcrumb span:hover { color: var(--primary); }
+.art-breadcrumb .sep { color: var(--text3); }
+
+.art-eyebrow {
+  font-size: 10px; font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.art-title { font-family: var(--serif); font-size: 40px; font-weight: 400; line-height: 1.15; letter-spacing: -.3px; margin-bottom: 8px; }
+.art-subtitle { font-size: 17px; color: var(--text2); font-style: italic; font-family: var(--serif); margin-bottom: 28px; line-height: 1.5; }
+
+.art-meta { display: flex; gap: 16px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.art-tag { font-size: 11px; font-family: var(--mono); padding: 4px 10px; border-radius: 6px; background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+.art-tag.gold {
+  background: rgba(59,130,246,0.1); color: var(--primary); border-color: rgba(59,130,246,0.25);
+}
+
+/* Article body */
+.art-body { color: var(--text); line-height: 1.8; }
+.art-body h3 { font-family: var(--serif); font-size: 22px; font-weight: 400; color: var(--text); margin: 32px 0 12px; padding-top: 4px; }
+.art-body h4 {
+  font-size: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); margin: 24px 0 8px;
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.art-body p { margin-bottom: 16px; color: var(--text2); }
+.art-body p strong { color: var(--text); font-weight: 500; }
+.art-body ul, .art-body ol { margin: 0 0 16px 20px; color: var(--text2); }
+.art-body li { margin-bottom: 6px; }
+
+/* Callouts remap */
+.callout {
+  border-left: 2px solid var(--primary);
+  background: rgba(59,130,246,0.07);
+  border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 24px 0; font-size: 14px; color: var(--text2);
+}
+.callout strong { color: var(--primary); display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-family: var(--mono); }
+.callout.blue { border-left-color: var(--accent); background: rgba(139,92,246,0.07); }
+.callout.blue strong { color: var(--accent); }
+.callout.teal { border-left-color: var(--secondary); background: rgba(34,211,238,0.06); }
+.callout.teal strong { color: var(--secondary); }
+
+.data-table { width: 100%; border-collapse: collapse; margin: 20px 0 24px; font-size: 13px; }
+.data-table th { text-align: left; font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: .1em; text-transform: uppercase; padding: 8px 14px; border-bottom: 1px solid var(--border2); }
+.data-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text2); }
+.data-table td:first-child { color: var(--text); font-weight: 500; }
+.data-table tr:hover td { background: rgba(59,130,246,0.04); }
+
+.formula-box {
+  background: rgba(18,24,43,0.8);
+  border: 1px solid rgba(34,211,238,0.25); border-radius: 10px; padding: 16px 20px; margin: 20px 0;
+  font-family: var(--mono); font-size: 14px; text-align: center; letter-spacing: .05em;
+  color: var(--secondary);
+  box-shadow: 0 0 20px rgba(34,211,238,0.06) inset;
+}
+
+.analogy {
+  background: rgba(11,16,32,0.7);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(139,92,246,0.2); border-radius: 14px; padding: 20px 24px; margin: 24px 0;
+}
+.analogy-label { font-size: 10px; font-family: var(--mono); color: var(--text3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+.analogy-text { font-size: 15px; color: var(--text); font-style: italic; font-family: var(--serif); }
+
+.art-nav { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+.art-nav-btn {
+  font-size: 13px; color: var(--text2); cursor: pointer; padding: 10px 16px;
+  border: 1px solid var(--border); border-radius: 8px; background: transparent;
+  transition: all 0.25s ease-out; font-family: var(--sans);
+}
+.art-nav-btn:hover {
+  color: var(--primary); border-color: rgba(59,130,246,0.4);
+  box-shadow: 0 0 12px rgba(59,130,246,0.1);
+}
+.art-nav-btn.right { text-align: right; }
+
+/* Topic list view */
+.topic-list-view { animation: fadeUp .35s ease; }
+.tl-header { margin-bottom: 32px; }
+.tl-title { font-family: var(--serif); font-size: 36px; font-weight: 400; margin-bottom: 8px; }
+.tl-desc { font-size: 15px; color: var(--text2); }
+.topic-rows { display: flex; flex-direction: column; gap: 8px; }
+.topic-row {
+  display: flex; align-items: flex-start; gap: 16px;
+  background: rgba(11,16,32,0.55);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;
+  cursor: pointer; transition: all 0.25s ease-out;
+}
+.topic-row:hover {
+  border-color: rgba(59,130,246,0.35);
+  box-shadow: 0 4px 20px rgba(59,130,246,0.08);
+  transform: translateX(4px);
+}
+.topic-row:hover .tr-arrow { color: var(--primary); }
+.tr-emoji { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+.tr-body { flex: 1; }
+.tr-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.tr-desc { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.tr-arrow { color: var(--text3); font-size: 18px; margin-top: 2px; transition: all 0.25s ease-out; }
+
+/* Search results */
+.search-results { animation: fadeUp .3s ease; }
+.sr-title { font-family: var(--serif); font-size: 28px; font-weight: 400; margin-bottom: 4px; }
+.sr-sub { font-size: 13px; color: var(--text3); font-family: var(--mono); margin-bottom: 24px; }
+
+/* Read badge */
+.read-badge {
+  font-size: 10px; font-family: var(--mono); padding: 2px 8px; border-radius: 4px;
+  background: rgba(74,222,128,0.1); color: var(--green); margin-left: auto; flex-shrink: 0;
+}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .sidebar{position:fixed;top:0;left:0;width:80vw;max-width:300px;height:100vh;z-index:100;transform:translateX(-100%);transition:transform .3s ease;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .mobile-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,14,28,0.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:98;backdrop-filter:blur(12px);}
+  .mobile-logo{font-family:var(--serif);font-size:16px;font-weight:400;background:linear-gradient(135deg,var(--primary,#5b9fff),var(--accent,#a374ff));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .mobile-actions{display:flex;align-items:center;gap:8px;}
+  .mobile-menu-btn,.theme-toggle-btn{background:rgba(255,255,255,0.08);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:16px;color:var(--text);transition:all .2s;}
+  .mobile-menu-btn:hover,.theme-toggle-btn:hover{background:rgba(255,255,255,0.14);}
+  .main{padding:24px 18px 60px;max-width:100%;}
+  .home-title{font-size:34px;}
+  .art-title{font-size:28px;}
+  .art-subtitle{font-size:14px;}
+  .module-grid{grid-template-columns:1fr;}
+  .data-table{font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .formula-box{font-size:11px;padding:12px 14px;overflow-x:auto;}
+  .art-nav{flex-direction:column;gap:10px;}
+  .art-nav-btn{width:100%;text-align:center !important;}
+  .home-stats{flex-direction:column;gap:16px;align-items:center;}
+}
+@media(min-width:769px){
+  .mobile-header{display:none;}
+  .sidebar-overlay{display:none !important;}
+  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
+  .desktop-theme-btn{display:flex;}
+}
+
+/* ── THEME TOGGLE ── */
+.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
+
+/* ── DAY MODE (warm) ── */
+[data-theme="day"]{
+  --bg:#fdf6ed;--bg2:#f5ede0;--bg3:#ede0ce;--bg4:#ddd0bc;
+  --border:rgba(100,70,40,0.12);--border2:rgba(100,70,40,0.22);
+  --text:#2d1f0e;--text2:#6b4f35;--text3:#a8856a;
+  --primary:#1a6bbf;--secondary:#0f7a8c;--accent:#6b35bf;--highlight:#b52e7a;
+  --green:#1a7a3c;--amber:#b87800;--orange:#c4540a;--teal:#0d7a6b;--red:#c0251a;
+}
+[data-theme="day"] body{background:var(--bg);}
+[data-theme="day"] .sidebar{background:rgba(253,246,237,0.95);}
+[data-theme="day"] .formula-box{background:rgba(237,224,206,0.9);color:var(--secondary);border-color:rgba(0,122,140,0.3);}
+[data-theme="day"] .module-card,[data-theme="day"] .topic-row,[data-theme="day"] .wiki-card{background:rgba(245,237,224,0.9);}
+[data-theme="day"] .dash-card,[data-theme="day"] .analogy,[data-theme="day"] .fact-box,[data-theme="day"] .callout{filter:none;}
+[data-theme="day"] #starfield,[data-theme="day"] #geobg,[data-theme="day"] .nebula{opacity:0.15;}
+[data-theme="day"] .art-body p,[data-theme="day"] .art-body li{color:var(--text2);}
+[data-theme="day"] .data-table td{color:var(--text2);}
+[data-theme="day"] .data-table td:first-child{color:var(--text);}
+[data-theme="day"] .nav-item{color:var(--text2);}
+[data-theme="day"] .art-tag{background:rgba(100,70,40,0.08);color:var(--text2);border-color:var(--border);}
+[data-theme="day"] .model-card,[data-theme="day"] .dash-card{background:rgba(237,224,206,0.85);}
+[data-theme="day"] .pc-ctx{background:var(--bg3);color:var(--text2);}
+[data-theme="day"] .pron-card,[data-theme="day"] .dialog,[data-theme="day"] .template-box,[data-theme="day"] .nn-visual{background:var(--bg2);border-color:var(--border);}
+
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="geobg"></canvas>
+<div class="nebula"></div>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-name">Cosmopedia</div>
+      <div class="logo-sub">Astronomía General · GGG</div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-box" type="text" placeholder="Buscar concepto..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <div class="nav-section" id="sideNav"></div>
+    <div class="progress-wrap">
+      <div class="prog-label"><span>Progreso</span><span id="progText">0 / 0</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// ── Stars ──
+(function(){
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');
+  let st=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;init();}
+  function init(){st=[];for(let i=0;i<220;i++)st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.1+.15,p:Math.random(),sp:Math.random()*.0025+.0008});}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);st.forEach(s=>{s.p+=s.sp;if(s.p>1)s.p=0;const a=Math.sin(s.p*Math.PI)*.6+.08;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}
+  addEventListener('resize',resize);resize();draw();
+})();
+
+// ── Geometric background shapes ──
+(function(){
+  const c=document.getElementById('geobg'), ctx=c.getContext('2d');
+  let W,H,t=0;
+
+  const PALETTE=['rgba(59,130,246,', 'rgba(139,92,246,', 'rgba(34,211,238,', 'rgba(244,114,182,'];
+
+  // Each shape: type, x%, y%, size, rotX, rotY, rotZ, speedX, speedY, speedZ, colorIdx, baseAlpha
+  const shapes=[
+    {type:'cube',   xp:.12, yp:.20, sz:60, rx:0,   ry:0,   rz:0,   sx:.003, sy:.005, sz2:.002, ci:0, ba:.18},
+    {type:'tetra',  xp:.82, yp:.15, sz:50, rx:.5,   ry:.2,  rz:0,   sx:.004, sy:.003, sz2:.006, ci:2, ba:.15},
+    {type:'cube',   xp:.72, yp:.75, sz:45, rx:.3,   ry:.7,  rz:.1,  sx:.002, sy:.004, sz2:.003, ci:1, ba:.14},
+    {type:'octa',   xp:.22, yp:.78, sz:55, rx:.1,   ry:.2,  rz:.3,  sx:.005, sy:.002, sz2:.004, ci:3, ba:.13},
+    {type:'tetra',  xp:.50, yp:.08, sz:38, rx:.8,   ry:.4,  rz:.2,  sx:.003, sy:.006, sz2:.003, ci:0, ba:.12},
+    {type:'ring',   xp:.88, yp:.50, sz:70, rx:.2,   ry:.1,  rz:0,   sx:.002, sy:.003, sz2:.004, ci:2, ba:.10},
+    {type:'cube',   xp:.05, yp:.55, sz:32, rx:.6,   ry:.3,  rz:.5,  sx:.006, sy:.002, sz2:.003, ci:3, ba:.13},
+    {type:'ring',   xp:.40, yp:.90, sz:52, rx:.1,   ry:.5,  rz:.2,  sx:.003, sy:.004, sz2:.002, ci:1, ba:.10},
+    {type:'octa',   xp:.65, yp:.35, sz:42, rx:.4,   ry:.2,  rz:.6,  sx:.004, sy:.003, sz2:.005, ci:0, ba:.12},
+  ];
+
+  function resize(){c.width=innerWidth;c.height=innerHeight;W=c.width;H=c.height;}
+  addEventListener('resize',resize);resize();
+
+  // 3D projection helpers
+  function project3D(pts3, rx, ry, rz, cx, cy, scale){
+    return pts3.map(([x,y,z])=>{
+      // rotX
+      let y1=y*Math.cos(rx)-z*Math.sin(rx), z1=y*Math.sin(rx)+z*Math.cos(rx);
+      // rotY
+      let x2=x*Math.cos(ry)+z1*Math.sin(ry), z2=-x*Math.sin(ry)+z1*Math.cos(ry);
+      // rotZ
+      let x3=x2*Math.cos(rz)-y1*Math.sin(rz), y3=x2*Math.sin(rz)+y1*Math.cos(rz);
+      const fov=300, dz=fov+z2;
+      return [cx+x3*scale*(fov/dz), cy+y3*scale*(fov/dz), z2];
+    });
+  }
+
+  function cubePts(s){
+    const h=s/2;
+    return[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];
+  }
+  const cubeEdges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+
+  function tetraPts(s){
+    const r=s*.7;
+    return[[0,-r,0],[r*.816,r*.333,0],[-r*.816,r*.333,0],[0,r*.333,-r*.816]];
+  }
+  const tetraEdges=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+
+  function octaPts(s){
+    const r=s*.6;
+    return[[0,-r,0],[0,r,0],[r,0,0],[-r,0,0],[0,0,r],[0,0,-r]];
+  }
+  const octaEdges=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+
+  function drawShape(sh){
+    const cx=sh.xp*W, cy=sh.yp*H;
+    const col=PALETTE[sh.ci];
+    sh.rx+=sh.sx; sh.ry+=sh.sy; sh.rz+=sh.sz2;
+
+    ctx.save();
+    ctx.strokeStyle=col+sh.ba+')';
+    ctx.lineWidth=1;
+
+    if(sh.type==='cube'){
+      const pts=project3D(cubePts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy,1);
+      cubeEdges.forEach(([a,b])=>{
+        const za=pts[a][2], zb=pts[b][2], zavg=(za+zb)/2;
+        const alpha=sh.ba*(0.5+0.5*Math.max(0,zavg/sh.sz));
+        ctx.strokeStyle=col+alpha+')';
+        ctx.beginPath(); ctx.moveTo(pts[a][0],pts[a][1]); ctx.lineTo(pts[b][0],pts[b][1]); ctx.stroke();
+      });
+    } else if(sh.type==='tetra'){
+      const pts=project3D(tetraPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy,1);
+      tetraEdges.forEach(([a,b])=>{
+        ctx.strokeStyle=col+sh.ba+')';
+        ctx.beginPath(); ctx.moveTo(pts[a][0],pts[a][1]); ctx.lineTo(pts[b][0],pts[b][1]); ctx.stroke();
+      });
+    } else if(sh.type==='octa'){
+      const pts=project3D(octaPts(sh.sz),sh.rx,sh.ry,sh.rz,cx,cy,1);
+      octaEdges.forEach(([a,b])=>{
+        ctx.strokeStyle=col+sh.ba+')';
+        ctx.beginPath(); ctx.moveTo(pts[a][0],pts[a][1]); ctx.lineTo(pts[b][0],pts[b][1]); ctx.stroke();
+      });
+    } else if(sh.type==='ring'){
+      // Rotating ellipse = simplified ring projection
+      const rx2=sh.sz, ry2=sh.sz*Math.abs(Math.cos(sh.rx+t));
+      const angle=sh.rz+t*sh.sz2*10;
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.rotate(angle);
+      ctx.strokeStyle=col+sh.ba+')';
+      ctx.beginPath(); ctx.ellipse(0,0,rx2,Math.max(4,ry2),0,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    t+=0.008;
+    shapes.forEach(drawShape);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ── DATA ──
+const MODULES = [
+  {
+    id:'universo', emoji:'🌌', title:'El Universo', color:'var(--blue)',
+    desc:'Origen, estructura y escala del cosmos',
+    topics:[
+      {
+        id:'big-bang', title:'El Big Bang', subtitle:'El origen del universo hace 13.800 millones de años',
+        tag:'Cosmología', difficulty:'Fundamental',
+        body:`
+<h3>¿Qué fue el Big Bang?</h3>
+<p>El <strong>Big Bang</strong> no fue una explosión en el espacio — fue una expansión del espacio mismo. Hace aproximadamente <strong>13.800 millones de años</strong>, toda la materia, energía, el espacio y el tiempo que existen estaban concentrados en un punto de densidad y temperatura infinitas llamado <strong>singularidad</strong>.</p>
+<div class="callout"><strong>Concepto clave</strong>No hubo un "antes" del Big Bang. El tiempo mismo comenzó en ese momento. Preguntar qué había antes es como preguntar qué hay al norte del Polo Norte.</div>
+<h3>La evidencia que lo confirma</h3>
+<p>No fue una idea especulativa — hay evidencia concreta:</p>
+<ul>
+<li><strong>Expansión del universo:</strong> Edwin Hubble observó en 1929 que las galaxias se alejan entre sí. Si retrocedemos esa expansión, llegamos a un punto de origen común.</li>
+<li><strong>Radiación de fondo de microondas (CMB):</strong> En 1965 se detectó una "temperatura residual" del universo de 2,7 K que llena todo el espacio — el eco térmico del Big Bang.</li>
+<li><strong>Abundancia de elementos ligeros:</strong> La proporción de hidrógeno y helio en el universo (75% y 25%) coincide exactamente con las predicciones del modelo del Big Bang.</li>
+</ul>
+<h3>Los primeros instantes</h3>
+<table class="data-table">
+<tr><th>Tiempo</th><th>Temperatura</th><th>Qué ocurrió</th></tr>
+<tr><td>10⁻⁴³ s (Tiempo de Planck)</td><td>10³² K</td><td>Las cuatro fuerzas eran una sola</td></tr>
+<tr><td>10⁻⁶ s</td><td>10¹³ K</td><td>Aparecen quarks y leptones</td></tr>
+<tr><td>3 minutos</td><td>10⁹ K</td><td>Se forman los primeros núcleos (H y He)</td></tr>
+<tr><td>380.000 años</td><td>3.000 K</td><td>El universo se vuelve transparente — nace la CMB</td></tr>
+<tr><td>200 millones de años</td><td>~100 K</td><td>Se forman las primeras estrellas</td></tr>
+</table>
+<div class="analogy"><div class="analogy-label">Analogía</div><div class="analogy-text">"El universo es como un pan con pasas de uva que se expande en el horno. Las pasas (galaxias) no se mueven por el pan — es el pan mismo el que crece. Cada pasa ve a las otras alejarse."</div></div>
+<h3>El universo observable</h3>
+<p>La luz viaja a 300.000 km/s pero el universo tiene una edad finita. Por eso solo podemos ver objetos a menos de <strong>46.500 millones de años luz</strong> de distancia — el "horizonte cosmológico". El universo real puede ser mucho más grande o incluso infinito.</p>
+<div class="callout blue"><strong>Para recordar</strong>La imagen más lejana que tenemos del universo es la CMB — una foto del cosmos cuando tenía 380.000 años. El telescopio James Webb nos muestra galaxias de cuando tenía 300 millones de años.</div>`
+      },
+      {
+        id:'expansion', title:'Expansión del Universo', subtitle:'Por qué las galaxias se alejan y qué significa eso',
+        tag:'Cosmología', difficulty:'Fundamental',
+        body:`
+<h3>El descubrimiento de Hubble</h3>
+<p>En 1929, <strong>Edwin Hubble</strong> midió la velocidad de alejamiento de decenas de galaxias y descubrió algo revolucionario: cuanto más lejos está una galaxia, <strong>más rápido se aleja</strong>. Esta relación se expresa con la <strong>Ley de Hubble</strong>:</p>
+<div class="formula-box">v = H₀ × d</div>
+<p>Donde <strong>v</strong> es la velocidad de recesión, <strong>d</strong> es la distancia, y <strong>H₀</strong> es la constante de Hubble (~70 km/s por megapársec). Esto significa que por cada megapársec de distancia, una galaxia se aleja ~70 km/s más rápido.</p>
+<h3>¿Cómo se mide si algo se aleja?</h3>
+<p>A través del <strong>corrimiento al rojo (redshift)</strong>. Cuando una fuente de luz se aleja, su luz se "estira" hacia longitudes de onda más largas (más rojas). Es el efecto Doppler aplicado a la luz.</p>
+<div class="callout teal"><strong>Efecto Doppler</strong>El mismo principio que hace que el sonido de una ambulancia sea más agudo cuando se acerca y más grave cuando se aleja. Con la luz pasa lo mismo pero con colores.</div>
+<h3>La energía oscura</h3>
+<p>En 1998, se descubrió que la expansión del universo no se frena — <strong>se acelera</strong>. Algo llamado <strong>energía oscura</strong> actúa como una "anti-gravedad" que empuja las galaxias a separarse cada vez más rápido. Constituye el <strong>68% del contenido total del universo</strong>, pero no sabemos qué es.</p>
+<table class="data-table">
+<tr><th>Componente</th><th>% del universo</th><th>Estado</th></tr>
+<tr><td>Energía oscura</td><td>68%</td><td>Desconocida</td></tr>
+<tr><td>Materia oscura</td><td>27%</td><td>Desconocida</td></tr>
+<tr><td>Materia ordinaria</td><td>5%</td><td>Todo lo que vemos</td></tr>
+</table>`
+      },
+      {
+        id:'escala', title:'La Escala del Universo', subtitle:'Cómo pensar distancias que el cerebro no puede imaginar',
+        tag:'Conceptos', difficulty:'Fundamental',
+        body:`
+<h3>El problema de las distancias astronómicas</h3>
+<p>Los kilómetros dejan de ser útiles muy rápido en astronomía. Para no trabajar con números imposibles, los astrónomos usan unidades específicas según la escala.</p>
+<h4>Unidades de distancia</h4>
+<table class="data-table">
+<tr><th>Unidad</th><th>Equivale a</th><th>Se usa para</th></tr>
+<tr><td>Unidad Astronómica (UA)</td><td>150 millones de km</td><td>Distancias dentro del sistema solar</td></tr>
+<tr><td>Año luz (al)</td><td>9,46 billones de km</td><td>Estrellas cercanas</td></tr>
+<tr><td>Pársec (pc)</td><td>3,26 años luz</td><td>Distancias entre estrellas</td></tr>
+<tr><td>Kilopársec (kpc)</td><td>3.260 años luz</td><td>Dentro de una galaxia</td></tr>
+<tr><td>Megapársec (Mpc)</td><td>3,26 millones de años luz</td><td>Entre galaxias</td></tr>
+</table>
+<div class="analogy"><div class="analogy-label">Para entender la escala</div><div class="analogy-text">"Si el sol fuera una naranja en Buenos Aires, la Tierra sería un grano de arena a 15 metros. Plutón estaría a 600 metros. La estrella más cercana (Proxima Centauri) estaría en... Auckland, Nueva Zelanda."</div></div>
+<h3>La escala del cosmos</h3>
+<ul>
+<li>🌍 La Tierra: 12.700 km de diámetro</li>
+<li>☀️ El Sol: 1,4 millones de km (109 Tierras)</li>
+<li>🌌 La Vía Láctea: 100.000 años luz de diámetro</li>
+<li>🔭 El universo observable: 93.000 millones de años luz</li>
+</ul>
+<div class="callout"><strong>Dato que descoloca</strong>La luz que ves de la estrella Proxima Centauri salió hace 4,2 años. La de Andrómeda salió hace 2,5 millones de años. Mirar al cielo es mirar al pasado.</div>`
+      },
+    ]
+  },
+  {
+    id:'sistema-solar', emoji:'☀️', title:'El Sistema Solar', color:'var(--gold)',
+    desc:'Sol, planetas, lunas y cuerpos menores',
+    topics:[
+      {
+        id:'sol', title:'El Sol', subtitle:'La estrella que da vida a nuestro sistema planetario',
+        tag:'Estrellas', difficulty:'Fundamental',
+        body:`
+<h3>Datos básicos</h3>
+<p>El <strong>Sol</strong> es la estrella central de nuestro sistema solar. Contiene el <strong>99,86% de toda la masa</strong> del sistema solar. Es una estrella de tipo <strong>G2V</strong> — una enana amarilla de temperatura y tamaño medianos.</p>
+<table class="data-table">
+<tr><th>Propiedad</th><th>Valor</th></tr>
+<tr><td>Diámetro</td><td>1.392.700 km (109 Tierras)</td></tr>
+<tr><td>Masa</td><td>1,989 × 10³⁰ kg (333.000 Tierras)</td></tr>
+<tr><td>Temperatura superficial</td><td>5.778 K (~5.500 °C)</td></tr>
+<tr><td>Temperatura del núcleo</td><td>~15.000.000 K</td></tr>
+<tr><td>Distancia a la Tierra</td><td>1 UA = 150 millones km</td></tr>
+<tr><td>Edad</td><td>~4.600 millones de años</td></tr>
+<tr><td>Vida restante</td><td>~5.000 millones de años</td></tr>
+</table>
+<h3>Estructura interna</h3>
+<ul>
+<li><strong>Núcleo:</strong> donde ocurre la fusión nuclear. Hidrógeno → Helio, liberando energía.</li>
+<li><strong>Zona radiativa:</strong> la energía viaja como radiación (un fotón tarda ~100.000 años en atravesarla).</li>
+<li><strong>Zona convectiva:</strong> la energía asciende por convección, como en una olla hirviendo.</li>
+<li><strong>Fotosfera:</strong> la "superficie" visible. Temperatura ~5.500°C.</li>
+<li><strong>Cromosfera:</strong> capa exterior rojiza, visible en eclipses.</li>
+<li><strong>Corona:</strong> atmósfera exterior a millones de grados. El misterio: ¿por qué es más caliente que la superficie?</li>
+</ul>
+<h3>Actividad solar</h3>
+<p>El Sol no es estático — tiene ciclos de actividad de <strong>11 años</strong>. Durante el máximo solar aparecen más manchas solares, llamaradas y eyecciones de masa coronal (CME) que pueden afectar a la Tierra.</p>
+<div class="callout teal"><strong>Conexión con auroras</strong>Las CMEs son nubes de plasma que el Sol lanza al espacio. Cuando impactan el campo magnético terrestre generan tormentas geomagnéticas y auroras. ¡El índice Kp mide exactamente eso!</div>
+<div class="callout"><strong>Fusión nuclear en el núcleo</strong>Cada segundo, el Sol convierte 600 millones de toneladas de hidrógeno en helio. La diferencia de masa se convierte en energía (E=mc²). Lleva haciéndolo 4.600 millones de años.</div>`
+      },
+      {
+        id:'planetas', title:'Los Planetas del Sistema Solar', subtitle:'Ocho mundos radicalmente distintos',
+        tag:'Sistema Solar', difficulty:'Fundamental',
+        body:`
+<h3>Clasificación de planetas</h3>
+<p>Según la <strong>IAU (Unión Astronómica Internacional)</strong>, un planeta debe: orbitar al Sol, tener suficiente masa para ser esférico, y <strong>haber limpiado su órbita</strong> de otros cuerpos. Por eso Plutón es planeta enano.</p>
+<h4>Planetas interiores (rocosos)</h4>
+<table class="data-table">
+<tr><th>Planeta</th><th>Diámetro (km)</th><th>Distancia al Sol (UA)</th><th>Año (días terrestres)</th></tr>
+<tr><td>☿ Mercurio</td><td>4.879</td><td>0,39</td><td>88</td></tr>
+<tr><td>♀ Venus</td><td>12.104</td><td>0,72</td><td>225</td></tr>
+<tr><td>🌍 Tierra</td><td>12.756</td><td>1,00</td><td>365</td></tr>
+<tr><td>♂ Marte</td><td>6.792</td><td>1,52</td><td>687</td></tr>
+</table>
+<h4>Planetas exteriores (gaseosos/helados)</h4>
+<table class="data-table">
+<tr><th>Planeta</th><th>Diámetro (km)</th><th>Distancia al Sol (UA)</th><th>Lunas</th></tr>
+<tr><td>♃ Júpiter</td><td>142.984</td><td>5,2</td><td>95</td></tr>
+<tr><td>♄ Saturno</td><td>120.536</td><td>9,5</td><td>146</td></tr>
+<tr><td>⛢ Urano</td><td>51.118</td><td>19,2</td><td>28</td></tr>
+<tr><td>♆ Neptuno</td><td>49.528</td><td>30,1</td><td>16</td></tr>
+</table>
+<div class="analogy"><div class="analogy-label">La zona habitable</div><div class="analogy-text">"La Tierra está en la 'zona de Ricitos de Oro' — ni tan cerca del Sol como Venus (demasiado caliente) ni tan lejos como Marte (demasiado frío). El agua puede existir en estado líquido, condición esencial para la vida conocida."</div></div>
+<h3>Peculiaridades notables</h3>
+<ul>
+<li><strong>Venus:</strong> rota al revés (retrógrado) y su día es más largo que su año.</li>
+<li><strong>Urano:</strong> orbita "de costado" — su eje de rotación está inclinado 98°.</li>
+<li><strong>Júpiter:</strong> su Gran Mancha Roja es una tormenta que lleva al menos 350 años activa.</li>
+<li><strong>Saturno:</strong> tiene una densidad tan baja que flotaría en el agua.</li>
+</ul>`
+      },
+      {
+        id:'cuerpos-menores', title:'Cuerpos Menores', subtitle:'Asteroides, cometas, meteoroides y planetas enanos',
+        tag:'Sistema Solar', difficulty:'Intermedio',
+        body:`
+<h3>¿Qué son los cuerpos menores?</h3>
+<p>Son todos los objetos del sistema solar que no son planetas ni lunas: asteroides, cometas, meteoroides, planetas enanos y objetos transneptunianos. Aunque pequeños, son fósiles del sistema solar primitivo.</p>
+<h3>Asteroides</h3>
+<p>Rocas de composición variada (silicatos, metales) que orbitan el Sol. La mayoría se encuentran en el <strong>Cinturón de Asteroides</strong> entre Marte y Júpiter. Ceres, el más grande, tiene 940 km de diámetro y es clasificado como planeta enano.</p>
+<h3>Cometas</h3>
+<p>Cuerpos de hielo, polvo y roca que al acercarse al Sol desarrollan una <strong>coma</strong> (atmósfera temporal) y una o dos <strong>colas</strong> que siempre apuntan en dirección opuesta al Sol.</p>
+<div class="callout blue"><strong>Las dos colas de un cometa</strong>La cola de polvo (curva, amarillenta) sigue la órbita del cometa. La cola de iones (recta, azulada) apunta exactamente en dirección opuesta al Sol, empujada por el viento solar.</div>
+<h3>Diferencia meteoro / meteorito</h3>
+<table class="data-table">
+<tr><th>Término</th><th>Significa</th></tr>
+<tr><td>Meteoroide</td><td>Fragmento en el espacio (tamaño: grano de arena a 1 metro)</td></tr>
+<tr><td>Meteoro</td><td>El destello de luz al entrar en la atmósfera ("estrella fugaz")</td></tr>
+<tr><td>Meteorito</td><td>El fragmento que llega al suelo</td></tr>
+</table>
+<h3>Planetas enanos</h3>
+<p>Orbitan el Sol y son esféricos, pero <strong>no limpiaron su órbita</strong>. Los más conocidos: Plutón, Ceres, Eris, Makemake y Haumea.</p>`
+      },
+    ]
+  },
+  {
+    id:'estrellas', emoji:'⭐', title:'Las Estrellas', color:'var(--gold)',
+    desc:'Nacimiento, vida y muerte estelar',
+    topics:[
+      {
+        id:'formacion-estelar', title:'Formación Estelar', subtitle:'Cómo nace una estrella desde una nube de gas',
+        tag:'Estrellas', difficulty:'Fundamental',
+        body:`
+<h3>Las nebulosas: la cuna de las estrellas</h3>
+<p>Las estrellas nacen en <strong>nebulosas</strong> — enormes nubes de gas (principalmente hidrógeno) y polvo interestelar. El proceso comienza cuando una región de la nube colapsa por su propia gravedad, generalmente desencadenado por la onda de choque de una supernova cercana.</p>
+<h3>El proceso paso a paso</h3>
+<ol>
+<li><strong>Colapso gravitacional:</strong> una región de la nube se vuelve más densa y comienza a contraerse.</li>
+<li><strong>Fragmentación:</strong> la nube se divide en múltiples núcleos — por eso las estrellas suelen formarse en grupos.</li>
+<li><strong>Protoestrella:</strong> el núcleo colapsado se calienta al convertir energía gravitatoria en calor. Aún no hay fusión nuclear.</li>
+<li><strong>Estrella T Tauri:</strong> fase pre-estelar con vientos intensos que "barren" el material circundante.</li>
+<li><strong>Secuencia Principal:</strong> cuando la temperatura del núcleo alcanza ~10 millones K, comienza la fusión de hidrógeno. Nació la estrella.</li>
+</ol>
+<div class="analogy"><div class="analogy-label">Analogía del proceso</div><div class="analogy-text">"Una estrella es como una pelea entre dos fuerzas: la gravedad quiere aplastarla hacia adentro, la presión de la fusión nuclear la empuja hacia afuera. Mientras esas fuerzas estén equilibradas, la estrella 'vive'. Cuando el hidrógeno se agota, la gravedad gana."</div></div>
+<h3>El disco protoplanetario</h3>
+<p>El material que no cae al núcleo forma un <strong>disco de acreción</strong> alrededor de la protoestrella. De ese disco se forman los planetas, lunas, asteroides y cometas. Así nació nuestro sistema solar hace 4.600 millones de años.</p>`
+      },
+      {
+        id:'clasificacion-estelar', title:'Clasificación Estelar', subtitle:'El diagrama HR y los tipos espectrales',
+        tag:'Estrellas', difficulty:'Intermedio',
+        body:`
+<h3>El diagrama de Hertzsprung-Russell (HR)</h3>
+<p>Es el gráfico más importante de la astronomía estelar. Relaciona la <strong>luminosidad</strong> (eje Y) con la <strong>temperatura superficial</strong> (eje X, de mayor a menor temperatura de izquierda a derecha). Las estrellas no se distribuyen al azar — el 90% cae en una diagonal llamada <strong>Secuencia Principal</strong>.</p>
+<h4>Regiones del diagrama HR</h4>
+<table class="data-table">
+<tr><th>Región</th><th>Descripción</th><th>Ejemplos</th></tr>
+<tr><td>Secuencia Principal</td><td>Diagonal central. Estrellas en fusión de H</td><td>Sol, Sirio, Proxima Cen</td></tr>
+<tr><td>Gigantes rojas</td><td>Arriba a la derecha. Frías pero muy luminosas</td><td>Aldebarán, Arturo</td></tr>
+<tr><td>Supergigantes</td><td>Arriba. Las más masivas y luminosas</td><td>Betelgeuse, Rigel</td></tr>
+<tr><td>Enanas blancas</td><td>Abajo a la izquierda. Calientes pero débiles</td><td>Sirio B</td></tr>
+</table>
+<h3>Tipos espectrales OBAFGKM</h3>
+<p>La clasificación espectral ordena las estrellas por temperatura de mayor (O) a menor (M). Se memorizan con el mnemónico: <em>"Oh Be A Fine Girl/Guy, Kiss Me"</em>.</p>
+<table class="data-table">
+<tr><th>Tipo</th><th>Temperatura</th><th>Color</th><th>Ejemplo</th></tr>
+<tr><td>O</td><td>&gt; 30.000 K</td><td>Azul</td><td>Zeta Puppis</td></tr>
+<tr><td>B</td><td>10.000–30.000 K</td><td>Azul-blanco</td><td>Rigel, Espiga</td></tr>
+<tr><td>A</td><td>7.500–10.000 K</td><td>Blanco</td><td>Sirio, Vega</td></tr>
+<tr><td>F</td><td>6.000–7.500 K</td><td>Blanco-amarillo</td><td>Canopus</td></tr>
+<tr><td>G</td><td>5.200–6.000 K</td><td>Amarillo</td><td>Sol, Alfa Centauri A</td></tr>
+<tr><td>K</td><td>3.700–5.200 K</td><td>Naranja</td><td>Arturo, Aldebarán</td></tr>
+<tr><td>M</td><td>&lt; 3.700 K</td><td>Rojo</td><td>Betelgeuse, Proxima</td></tr>
+</table>
+<div class="callout"><strong>El Sol en el diagrama</strong>El Sol es de tipo G2V. La V indica que está en la Secuencia Principal. Es una estrella bastante promedio — más caliente que el 90% de las estrellas de la galaxia, pero mucho más pequeña que las gigantes.</div>`
+      },
+      {
+        id:'muerte-estelar', title:'Muerte de las Estrellas', subtitle:'Gigantes rojas, supernovas, enanas blancas y agujeros negros',
+        tag:'Estrellas', difficulty:'Intermedio',
+        body:`
+<h3>El destino depende de la masa</h3>
+<p>La evolución final de una estrella está determinada casi completamente por su <strong>masa inicial</strong>. Es la variable más importante en astronomía estelar.</p>
+<h3>Estrellas de baja y media masa (≤ 8 masas solares)</h3>
+<p>Cuando se agota el hidrógeno del núcleo, la estrella <strong>se expande</strong> hasta convertirse en una <strong>gigante roja</strong>. El Sol, dentro de ~5.000 millones de años, se expandirá hasta engullir a Mercurio, Venus y posiblemente la Tierra.</p>
+<p>Luego, las capas externas se expulsan formando una <strong>nebulosa planetaria</strong> (término confuso — no tiene nada que ver con planetas). El núcleo que queda es una <strong>enana blanca</strong>: objeto del tamaño de la Tierra pero con la masa del Sol, que se enfría lentamente durante miles de millones de años.</p>
+<h3>Estrellas masivas (&gt; 8 masas solares)</h3>
+<p>El proceso es mucho más violento. Al agotar el combustible, el núcleo colapsa en <strong>milisegundos</strong> mientras las capas externas rebotan hacia afuera en una explosión de <strong>supernova</strong> — el evento más energético del universo después del Big Bang.</p>
+<div class="callout blue"><strong>La supernova que nos hizo</strong>Los elementos más pesados que el hierro (oro, plata, uranio...) solo se forman en supernovas. Todos esos átomos en tu cuerpo vinieron de estrellas que murieron antes de que naciera el Sol.</div>
+<h4>¿Qué queda después de la supernova?</h4>
+<table class="data-table">
+<tr><th>Masa del núcleo restante</th><th>Objeto resultante</th><th>Densidad</th></tr>
+<tr><td>1,4 – 3 masas solares</td><td>Estrella de neutrones</td><td>1 cucharadita = 1.000 millones de ton</td></tr>
+<tr><td>&gt; 3 masas solares</td><td>Agujero negro estelar</td><td>Densidad infinita (singularidad)</td></tr>
+</table>
+<h3>Agujeros negros</h3>
+<p>Un <strong>agujero negro</strong> es una región del espacio donde la gravedad es tan intensa que ni la luz puede escapar. El límite de "no retorno" se llama <strong>horizonte de sucesos</strong>. No son "aspiradoras cósmicas" — si el Sol se convirtiera en agujero negro (no puede, es muy pequeño), la Tierra seguiría orbitando exactamente igual.</p>
+<div class="analogy"><div class="analogy-label">El horizonte de sucesos</div><div class="analogy-text">"Cruzar el horizonte de sucesos de un agujero negro es como alcanzar las cataratas del Iguazú remando río abajo — una vez que pasás cierto punto, no hay fuerza suficiente para volver atrás."</div></div>`
+      },
+    ]
+  },
+  {
+    id:'galaxias', emoji:'🌀', title:'Galaxias', color:'var(--purple)',
+    desc:'La Vía Láctea y el universo extragaláctico',
+    topics:[
+      {
+        id:'via-lactea', title:'La Vía Láctea', subtitle:'Nuestra galaxia: estructura, posición y escala',
+        tag:'Galaxias', difficulty:'Fundamental',
+        body:`
+<h3>Nuestra galaxia</h3>
+<p>La <strong>Vía Láctea</strong> es una galaxia espiral barrada de tamaño mediano. Contiene entre <strong>100.000 y 400.000 millones de estrellas</strong> y tiene aproximadamente <strong>100.000 años luz de diámetro</strong>. El Sol está ubicado en el Brazo de Orión, a unos <strong>26.000 años luz del centro galáctico</strong>.</p>
+<h3>Estructura</h3>
+<ul>
+<li><strong>Núcleo galáctico:</strong> región central densa con millones de estrellas y un agujero negro supermasivo: <strong>Sagitario A*</strong> (4 millones de masas solares).</li>
+<li><strong>Barra central:</strong> estructura elongada de estrellas que atraviesa el núcleo.</li>
+<li><strong>Brazos espirales:</strong> Perseo, Escudo-Centauro, Sagitario, y el Brazo de Orión donde vivimos.</li>
+<li><strong>Disco galáctico:</strong> ~1.000 años luz de espesor. Contiene la mayoría del gas, polvo y estrellas jóvenes.</li>
+<li><strong>Halo galáctico:</strong> esfera que rodea la galaxia con estrellas viejas y cúmulos globulares.</li>
+<li><strong>Materia oscura:</strong> un halo invisible que representa la mayor parte de la masa de la galaxia.</li>
+</ul>
+<div class="callout"><strong>¿Por qué no vemos el centro?</strong>Estamos dentro del disco galáctico, rodeados de polvo y gas. La Vía Láctea se ve como una banda en el cielo porque miramos el disco de costado. El centro galáctico es invisible en luz visible — solo se puede observar en infrarrojo y radio.</div>
+<h3>El Sol en la galaxia</h3>
+<p>El Sol tarda aproximadamente <strong>225 millones de años</strong> en completar una órbita alrededor del centro galáctico. Este período se llama <strong>año galáctico</strong>. El Sol ha dado unas 20 vueltas desde que nació.</p>`
+      },
+      {
+        id:'tipos-galaxias', title:'Tipos de Galaxias', subtitle:'Espirales, elípticas, lenticulares e irregulares',
+        tag:'Galaxias', difficulty:'Intermedio',
+        body:`
+<h3>La clasificación de Hubble</h3>
+<p>Edwin Hubble clasificó las galaxias en 1926 en un esquema que se llama la <strong>"secuencia de diapasón de Hubble"</strong>. Aunque hoy sabemos que no representa una secuencia evolutiva real, sigue siendo el sistema de clasificación más usado.</p>
+<h4>Tipos principales</h4>
+<table class="data-table">
+<tr><th>Tipo</th><th>Forma</th><th>Estrellas</th><th>Gas y polvo</th><th>Ejemplo</th></tr>
+<tr><td>Elíptica (E0–E7)</td><td>Esférica a muy alargada</td><td>Viejas, rojas</td><td>Muy poco</td><td>M87</td></tr>
+<tr><td>Lenticular (S0)</td><td>Disco sin brazos</td><td>Mixtas</td><td>Poco</td><td>NGC 1023</td></tr>
+<tr><td>Espiral (Sa–Sc)</td><td>Disco con brazos definidos</td><td>Mixtas</td><td>Abundante</td><td>Andrómeda</td></tr>
+<tr><td>Espiral barrada (SBa–SBc)</td><td>Espiral con barra central</td><td>Mixtas</td><td>Abundante</td><td>Vía Láctea</td></tr>
+<tr><td>Irregular (Irr)</td><td>Sin forma definida</td><td>Jóvenes, azules</td><td>Mucho</td><td>Nubes de Magallanes</td></tr>
+</table>
+<h3>Colisiones de galaxias</h3>
+<p>Las galaxias colisionan regularmente en el universo. La <strong>galaxia de Andrómeda</strong> se acerca a la Vía Láctea a ~110 km/s y colisionará con ella en <strong>4.500 millones de años</strong>. A pesar de la colisión, es tan poco probable que dos estrellas choquen directamente (por las enormes distancias entre ellas) que la mayoría de los sistemas estelares sobrevivirán — aunque sus órbitas serán completamente alteradas.</p>
+<div class="callout blue"><strong>Las Nubes de Magallanes</strong>Son galaxias irregulares que orbitan la Vía Láctea. La Gran Nube está a 160.000 años luz y la Pequeña a 200.000. Son visibles a simple vista desde el hemisferio sur como manchas luminosas en el cielo.</div>`
+      },
+    ]
+  },
+  {
+    id:'observacion', emoji:'🔭', title:'Observación', color:'var(--teal)',
+    desc:'Instrumentos, técnicas y cielo oscuro',
+    topics:[
+      {
+        id:'telescopios', title:'Telescopios', subtitle:'Tipos, funcionamiento y cómo elegir uno',
+        tag:'Instrumentos', difficulty:'Fundamental',
+        body:`
+<h3>¿Qué hace un telescopio?</h3>
+<p>Un telescopio tiene dos funciones principales: <strong>captar luz</strong> (cuanto mayor el objetivo, más luz recolecta) y <strong>aumentar la imagen</strong>. El factor más importante es el diámetro del objetivo, no los aumentos. Un telescopio de 200mm de apertura siempre verá más que uno de 60mm, sin importar los aumentos.</p>
+<h3>Tipos principales</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Principio</th><th>Ventajas</th><th>Desventajas</th></tr>
+<tr><td>Refractor</td><td>Lentes</td><td>Imagen nítida, poco mantenimiento</td><td>Caro en grandes tamaños, aberración cromática</td></tr>
+<tr><td>Reflector (Newton)</td><td>Espejos</td><td>Económico, gran apertura posible</td><td>Requiere colimación frecuente</td></tr>
+<tr><td>Catadióptrico (SCT, Maksutov)</td><td>Lentes + espejos</td><td>Compacto, versátil</td><td>Precio elevado</td></tr>
+</table>
+<h3>Términos clave</h3>
+<ul>
+<li><strong>Apertura:</strong> diámetro del objetivo. Determina cuánta luz capta.</li>
+<li><strong>Distancia focal:</strong> longitud del tubo óptico. Afecta los aumentos posibles.</li>
+<li><strong>Relación focal (f/):</strong> distancia focal / apertura. f/5 es rápido (campo amplio), f/10 es lento (alta ampliación).</li>
+<li><strong>Magnificación:</strong> distancia focal del telescopio / distancia focal del ocular.</li>
+<li><strong>Montura:</strong> altazimutal (simple, para visualización) o ecuatorial (compensa rotación terrestre, para fotografía).</li>
+</ul>
+<div class="callout teal"><strong>Para comenzar</strong>Los mejores primeros telescopios son los reflectores tipo Dobson. Gran apertura por el precio, fáciles de usar y muy estables. Un Dobson de 150mm ya muestra anillos de Saturno, lunas de Júpiter y cúmulos globulares con detalle.</div>`
+      },
+      {
+        id:'cielo-oscuro', title:'El Cielo Oscuro', subtitle:'Contaminación lumínica, escala Bortle y sitios para observar',
+        tag:'Observación', difficulty:'Fundamental',
+        body:`
+<h3>La contaminación lumínica</h3>
+<p>La <strong>contaminación lumínica</strong> es el brillo artificial del cielo nocturno causado por las luces de ciudades, industrias y vehículos. Es el principal obstáculo para la observación astronómica urbana. El 99% de la población europea y norteamericana nunca ha visto la Vía Láctea con nitidez.</p>
+<h3>La escala de Bortle</h3>
+<p>Creada por John Bortle en 2001, mide la oscuridad del cielo en <strong>9 niveles</strong>:</p>
+<table class="data-table">
+<tr><th>Clase</th><th>Descripción</th><th>¿Qué se ve?</th></tr>
+<tr><td>1 (mejor)</td><td>Cielo prístino</td><td>Luz zodiacal proyecta sombras, nubes de Magallanes brillantes</td></tr>
+<tr><td>2</td><td>Cielo rural típico</td><td>Vía Láctea con estructuras complejas</td></tr>
+<tr><td>3</td><td>Rural/suburbano</td><td>Vía Láctea clara pero sin detalle fino</td></tr>
+<tr><td>4–5</td><td>Suburbano</td><td>Vía Láctea visible, horizonte contaminado</td></tr>
+<tr><td>6–7</td><td>Suburbano/urbano</td><td>Vía Láctea difusa o invisible</td></tr>
+<tr><td>8–9</td><td>Urbano</td><td>Solo se ven las estrellas más brillantes</td></tr>
+</table>
+<h3>Patagonia: uno de los mejores cielos del mundo</h3>
+<p>La región patagónica tiene algunas de las zonas Bortle 1-2 más accesibles de Sudamérica. Las zonas alejadas de Bariloche, San Martín de los Andes y Las Grutas tienen cielos excepcionales, especialmente en invierno con atmósfera seca y estable.</p>
+<div class="callout"><strong>Adaptación al oscuro</strong>Tus ojos tardan entre 20 y 30 minutos en adaptarse completamente a la oscuridad. En ese tiempo, la pupila se dilata y las células sensibles (bastones) se "encienden". Una sola luz blanca destruye esa adaptación instantáneamente. Los astrónomos usan linternas con luz roja.</div>
+<h3>Condiciones ideales para observar</h3>
+<ul>
+<li>🌑 Luna nueva o luna ausente (la luna llena ilumina el cielo)</li>
+<li>☁️ Cielo despejado y transparente (sin nubes ni humedad)</li>
+<li>🌬️ Seeing estable (turbulencia atmosférica baja)</li>
+<li>🏔️ Altitud elevada (menos atmósfera encima)</li>
+<li>🌃 Lejos de ciudades (Bortle 3 o menor)</li>
+</ul>`
+      },
+      {
+        id:'astrofotografia', title:'Astrofotografía Básica', subtitle:'Fotografiar el cielo nocturno con lo que tenés',
+        tag:'Fotografía', difficulty:'Intermedio',
+        body:`
+<h3>¿Qué es la astrofotografía?</h3>
+<p>La astrofotografía es la fotografía del cielo nocturno. Va desde fotos de la Vía Láctea con el celular hasta imágenes de nebulosas con telescopios especializados. Cada nivel requiere equipo y técnica diferente.</p>
+<h3>Con celular (Samsung S23 Ultra y similares)</h3>
+<p>Los celulares modernos tienen modos nocturnos muy capaces. Para astrofotografía:</p>
+<ul>
+<li><strong>Modo Pro/Manual:</strong> control de ISO, velocidad de obturación y enfoque manual.</li>
+<li><strong>ISO:</strong> entre 800 y 3200 para cielos oscuros. Más ISO = más ruido.</li>
+<li><strong>Velocidad de obturación:</strong> máximo 15-20 segundos antes de que las estrellas "ralen" por la rotación terrestre.</li>
+<li><strong>Enfoque:</strong> manual al infinito (∞) o enfocar una estrella brillante.</li>
+<li><strong>Trípode:</strong> imprescindible. Cualquier movimiento arruina la foto.</li>
+</ul>
+<div class="formula-box">Regla del 500: tiempo máximo (seg) = 500 / distancia focal (mm)</div>
+<div class="callout teal"><strong>Para la aurora</strong>La aurora requiere velocidades de obturación más cortas (2-8 segundos) para congelar su movimiento. ISO alto (3200-6400) y apertura máxima. El S23 Ultra con modo Pro y trípode da resultados excelentes.</div>
+<h3>Tipos de astrofotografía por dificultad</h3>
+<table class="data-table">
+<tr><th>Tipo</th><th>Equipo</th><th>Dificultad</th></tr>
+<tr><td>Vía Láctea / paisaje</td><td>Celular o cámara + trípode</td><td>Principiante</td></tr>
+<tr><td>Aurora</td><td>Celular o cámara + trípode</td><td>Principiante</td></tr>
+<tr><td>Luna y planetas</td><td>Telescopio + adaptador</td><td>Intermedio</td></tr>
+<tr><td>Objetos deep-sky</td><td>Telescopio + montura motorizada + cámara</td><td>Avanzado</td></tr>
+<tr><td>Galaxias y nebulosas tenues</td><td>Setup especializado + procesado</td><td>Experto</td></tr>
+</table>
+<h3>Procesado básico</h3>
+<p>Las fotos de astrofotografía siempre necesitan procesado. Programas como <strong>Lightroom</strong>, <strong>Darktable</strong> (gratuito) o <strong>Siril</strong> (gratuito, especializado) permiten reducir ruido, aumentar contraste y revelar detalles ocultos. El apilado de múltiples fotos de la misma zona reduce drásticamente el ruido.</p>`
+      },
+    ]
+  },
+  {
+    id:'conceptos', emoji:'📐', title:'Conceptos Físicos', color:'var(--blue)',
+    desc:'Las leyes que gobiernan el cosmos',
+    topics:[
+      {
+        id:'gravedad', title:'La Gravedad', subtitle:'De Newton a Einstein: cómo funciona la fuerza que todo lo rige',
+        tag:'Física', difficulty:'Fundamental',
+        body:`
+<h3>La ley de gravitación universal de Newton</h3>
+<p>Isaac Newton formuló en 1687 que toda masa atrae a toda otra masa. La fuerza es proporcional al producto de las masas e inversamente proporcional al cuadrado de la distancia:</p>
+<div class="formula-box">F = G × (m₁ × m₂) / r²</div>
+<p>Donde G es la constante gravitacional (6,674 × 10⁻¹¹ N·m²/kg²). Esta fórmula explica las órbitas planetarias, las mareas, la caída de objetos y la formación de estrellas.</p>
+<h3>Las leyes de Kepler (órbitas planetarias)</h3>
+<ul>
+<li><strong>Primera ley:</strong> los planetas orbitan al Sol en <strong>elipses</strong>, con el Sol en uno de los focos.</li>
+<li><strong>Segunda ley:</strong> una línea que une el planeta con el Sol barre áreas iguales en tiempos iguales. (Un planeta se mueve más rápido cuando está cerca del Sol.)</li>
+<li><strong>Tercera ley:</strong> el cuadrado del período orbital es proporcional al cubo del semieje mayor de la órbita. T² ∝ a³</li>
+</ul>
+<div class="analogy"><div class="analogy-label">La segunda ley de Kepler</div><div class="analogy-text">"Es como un patinador artístico que gira más rápido cuando recoge los brazos. El planeta 'recoge sus brazos' al acercarse al Sol y acelera. Al alejarse, los extiende y desacelera."</div></div>
+<h3>La relatividad general de Einstein</h3>
+<p>En 1915, Einstein reformuló la gravedad: no es una fuerza sino una <strong>curvatura del espacio-tiempo</strong> causada por la masa y la energía. Los objetos masivos "hunden" el tejido del espacio-tiempo y otros objetos siguen esa curvatura. Esto predijo y explica fenómenos que Newton no podía: la precesión de Mercurio, la desviación de la luz por la gravedad (lente gravitacional) y los agujeros negros.`
+      },
+      {
+        id:'luz-espectro', title:'La Luz y el Espectro Electromagnético', subtitle:'La herramienta principal de la astronomía',
+        tag:'Física', difficulty:'Fundamental',
+        body:`
+<h3>¿Por qué la luz es tan importante?</h3>
+<p>Casi todo lo que sabemos del universo lo sabemos a través de la luz. No podemos ir a una estrella ni tocar una nebulosa — solo podemos analizar la luz que nos llega. La astronomía es esencialmente el estudio de la luz.</p>
+<h3>El espectro electromagnético</h3>
+<table class="data-table">
+<tr><th>Tipo de radiación</th><th>Longitud de onda</th><th>¿Qué observa en astronomía?</th></tr>
+<tr><td>Ondas de radio</td><td>mm a km</td><td>Hidrógeno frío, púlsares, CMB</td></tr>
+<tr><td>Microondas</td><td>1mm – 10cm</td><td>CMB, galaxias lejanas</td></tr>
+<tr><td>Infrarrojo</td><td>700nm – 1mm</td><td>Estrellas en formación, centros galácticos</td></tr>
+<tr><td>Visible</td><td>380 – 700 nm</td><td>Estrellas, nebulosas, galaxias</td></tr>
+<tr><td>Ultravioleta</td><td>10 – 380 nm</td><td>Estrellas calientes, discos de acreción</td></tr>
+<tr><td>Rayos X</td><td>0,01 – 10 nm</td><td>Gas caliente, agujeros negros, supernovas</td></tr>
+<tr><td>Rayos gamma</td><td>&lt; 0,01 nm</td><td>Explosiones de rayos gamma, materia antimateria</td></tr>
+</table>
+<div class="callout blue"><strong>¿Por qué necesitamos telescopios espaciales?</strong>La atmósfera terrestre bloquea la mayoría del espectro electromagnético. Solo deja pasar la luz visible, parte del infrarrojo y las ondas de radio. Para observar en rayos X, UV o gamma, los telescopios deben estar en el espacio.</div>
+<h3>Espectroscopía: descomponer la luz</h3>
+<p>Al pasar la luz de una estrella por un prisma o rejilla de difracción se obtiene su <strong>espectro</strong>: un arcoíris con rayas oscuras (o brillantes) características de cada elemento químico. Con esto los astrónomos determinan:</p>
+<ul>
+<li>La <strong>composición química</strong> de la estrella</li>
+<li>Su <strong>temperatura</strong> superficial</li>
+<li>Su <strong>velocidad</strong> de alejamiento o acercamiento (corrimiento al rojo/azul)</li>
+<li>Su <strong>campo magnético</strong></li>
+</ul>`
+      },
+    ]
+  },
+];
+
+// ── State ──
+let currentView = 'home';
+let currentModule = null;
+let currentTopic = null;
+let readTopics = new Set(JSON.parse(localStorage.getItem('cosmopedia_read')||'[]'));
+
+function saveRead(){ localStorage.setItem('cosmopedia_read', JSON.stringify([...readTopics])); }
+function markRead(id){ readTopics.add(id); saveRead(); updateProgress(); renderSideNav(); }
+
+function allTopics(){ return MODULES.flatMap(m=>m.topics); }
+function updateProgress(){
+  const total=allTopics().length, done=readTopics.size;
+  document.getElementById('progFill').style.width=(done/total*100)+'%';
+  document.getElementById('progText').textContent=done+' / '+total;
+}
+
+// ── Sidebar nav ──
+function renderSideNav(){
+  const nav=document.getElementById('sideNav');
+  nav.innerHTML = MODULES.map(m=>{
+    const isActive=currentModule===m.id;
+    const readCount=m.topics.filter(t=>readTopics.has(t.id)).length;
+    return`<div class="nav-label">${m.emoji} ${m.title}</div>`+
+    m.topics.map(t=>`
+      <div class="nav-item ${currentTopic===t.id?'active':''}" onclick="showTopic('${m.id}','${t.id}')">
+        <span class="nav-icon">${readTopics.has(t.id)?'✓':''}</span>
+        ${t.title}
+        ${readTopics.has(t.id)?'<span class="nav-count" style="background:rgba(86,199,133,0.12);color:var(--green)">✓</span>':''}
+      </div>`).join('');
+  }).join('');
+}
+
+// ── Views ──
+function showHome(){
+  currentView='home'; currentModule=null; currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="home">
+      <div class="home-eyebrow">Planetario Galileo Galilei · Astronomía General</div>
+      <h1 class="home-title">Tu wiki<br>del <em>cosmos</em></h1>
+      <p class="home-desc">Repasá los temas del curso cuando quieras. Buscá un concepto, explorá por módulo, o seguí desde donde lo dejaste.</p>
+      <div class="module-grid">
+        ${MODULES.map(m=>{
+          const done=m.topics.filter(t=>readTopics.has(t.id)).length;
+          return`<div class="module-card" data-mod="${m.id}" onclick="showModuleList('${m.id}')">
+            <div class="mc-arrow">→</div>
+            <div class="mc-emoji">${m.emoji}</div>
+            <div class="mc-title">${m.title}</div>
+            <div class="mc-desc">${m.desc}</div>
+            <div class="mc-count">${done}/${m.topics.length} temas leídos</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  updateProgress();
+}
+
+function showModuleList(moduleId){
+  const m=MODULES.find(x=>x.id===moduleId);
+  if(!m)return;
+  currentView='module'; currentModule=moduleId; currentTopic=null;
+  renderSideNav();
+  document.getElementById('main').innerHTML=`
+    <div class="topic-list-view">
+      <div class="art-breadcrumb">
+        <span onclick="showHome()">Inicio</span>
+        <span class="sep">›</span>
+        <span>${m.emoji} ${m.title}</span>
+      </div>
+      <div class="tl-header">
+        <div class="tl-title">${m.emoji} ${m.title}</div>
+        <div class="tl-desc">${m.desc} · ${m.topics.length} temas</div>
+      </div>
+      <div class="topic-rows">
+        ${m.topics.map(t=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${readTopics.has(t.id)?'✅':'📖'}</div>
+            <div class="tr-body">
+              <div class="tr-title">${t.title}${readTopics.has(t.id)?'':''}</div>
+              <div class="tr-desc">${t.subtitle}</div>
+            </div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function showTopic(moduleId, topicId){
+  const m=MODULES.find(x=>x.id===moduleId);
+  const t=m?.topics.find(x=>x.id===topicId);
+  if(!t)return;
+  currentView='topic'; currentModule=moduleId; currentTopic=topicId;
+  markRead(topicId);
+  renderSideNav();
+
+  // Prev/Next
+  const allT=m.topics; const idx=allT.indexOf(t);
+  const prev=allT[idx-1]; const next=allT[idx+1];
+
+  document.getElementById('main').innerHTML=`
+    <div class="article">
+      <div class="art-breadcrumb">
+        <span onclick="showHome()">Inicio</span>
+        <span class="sep">›</span>
+        <span onclick="showModuleList('${m.id}')">${m.emoji} ${m.title}</span>
+        <span class="sep">›</span>
+        <span>${t.title}</span>
+      </div>
+      <div class="art-eyebrow">${t.tag}</div>
+      <h1 class="art-title">${t.title}</h1>
+      <p class="art-subtitle">${t.subtitle}</p>
+      <div class="art-meta">
+        <span class="art-tag gold">${t.tag}</span>
+        <span class="art-tag">${t.difficulty}</span>
+        <span class="art-tag" style="background:rgba(86,199,133,0.1);color:var(--green);border-color:rgba(86,199,133,0.2);">✓ Leído</span>
+      </div>
+      <div class="art-body">${t.body}</div>
+      <div class="art-nav">
+        ${prev?`<button class="art-nav-btn" onclick="showTopic('${m.id}','${prev.id}')">← ${prev.title}</button>`:'<div></div>'}
+        ${next?`<button class="art-nav-btn right" onclick="showTopic('${m.id}','${next.id}')">${next.title} →</button>`:'<div></div>'}
+      </div>
+    </div>`;
+  document.getElementById('main').scrollTop=0;
+  window.scrollTo(0,0);
+}
+
+// ── Search ──
+function handleSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){showHome();return;}
+  const results=[];
+  MODULES.forEach(m=>m.topics.forEach(t=>{
+    if(t.title.toLowerCase().includes(q)||t.subtitle.toLowerCase().includes(q)||t.body.toLowerCase().includes(q)||t.tag.toLowerCase().includes(q)){
+      results.push({m,t});
+    }
+  }));
+  document.getElementById('main').innerHTML=`
+    <div class="search-results">
+      <div class="sr-title">${results.length} resultado${results.length!==1?'s':''}</div>
+      <div class="sr-sub">Búsqueda: "${q}"</div>
+      <div class="topic-rows">
+        ${results.length?results.map(({m,t})=>`
+          <div class="topic-row" onclick="showTopic('${m.id}','${t.id}')">
+            <div class="tr-emoji">${m.emoji}</div>
+            <div class="tr-body">
+              <div class="tr-title">${t.title}</div>
+              <div class="tr-desc">${m.title} · ${t.subtitle}</div>
+            </div>
+            ${readTopics.has(t.id)?'<span class="read-badge">Leído</span>':''}
+            <div class="tr-arrow">›</div>
+          </div>`).join('')
+        :'<div style="color:var(--text3);padding:40px 0;text-align:center;font-size:14px;">No se encontraron resultados. Probá con otro término.</div>'}
+      </div>
+    </div>`;
+}
+
+// ── Init ──
+showHome();
+
+
+// ── Mobile sidebar + theme toggle ──
+(function(){
+  const isMobile = () => window.innerWidth <= 768;
+  const saved = localStorage.getItem('kos_theme') || 'night';
+  document.documentElement.setAttribute('data-theme', saved);
+
+  // Build mobile header
+  function buildMobileHeader(){
+    if(document.querySelector('.mobile-header')) return;
+    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+    const hdr = document.createElement('div');
+    hdr.className = 'mobile-header';
+    hdr.innerHTML = `
+      <div class="mobile-logo">${logo}</div>
+      <div class="mobile-actions">
+        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
+          ${saved==='day'?'🌙':'☀️'}
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      </div>`;
+    document.body.prepend(hdr);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    overlay.onclick = closeSidebar;
+    document.body.appendChild(overlay);
+  }
+
+  // Desktop theme button
+  function buildDesktopBtn(){
+    if(document.querySelector('.desktop-theme-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'desktop-theme-btn';
+    const t = document.documentElement.getAttribute('data-theme');
+    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.onclick = toggleTheme;
+    document.body.appendChild(btn);
+  }
+
+  window.toggleSidebar = function(){
+    document.querySelector('.sidebar')?.classList.toggle('open');
+    document.querySelector('.sidebar-overlay')?.classList.toggle('show');
+  };
+  window.closeSidebar = function(){
+    document.querySelector('.sidebar')?.classList.remove('open');
+    document.querySelector('.sidebar-overlay')?.classList.remove('show');
+  };
+  window.toggleTheme = function(){
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur==='day' ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('kos_theme', next);
+    // Update button labels
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+  };
+
+  // Auto-close sidebar on nav item click (mobile)
+  document.addEventListener('click', e => {
+    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+  });
+
+  buildMobileHeader();
+  buildDesktopBtn();
+  window.addEventListener('resize', ()=>{
+    buildMobileHeader();
+    buildDesktopBtn();
+  });
+})();
+
+</script>
+</body>
+</html>
