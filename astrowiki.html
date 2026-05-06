@@ -307,14 +307,14 @@ body {
   .home-stats{flex-direction:column;gap:16px;align-items:center;}
 }
 @media(min-width:769px){
-  .mobile-header{display:none;}
+  .mobile-header{display:none !important;}
   .sidebar-overlay{display:none !important;}
-  .mobile-menu-btn,.theme-toggle-btn.mobile-only{display:none;}
-  .desktop-theme-btn{display:flex;}
+  .mobile-menu-btn{display:none;}
+  .desktop-theme-btn{display:flex !important;}
 }
 
 /* ── THEME TOGGLE ── */
-.desktop-theme-btn{align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
+.desktop-theme-btn{display:none;align-items:center;gap:6px;position:fixed;top:14px;right:16px;z-index:200;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:var(--mono);color:var(--text2);transition:all .2s;backdrop-filter:blur(8px);}
 .desktop-theme-btn:hover{background:rgba(255,255,255,0.12);color:var(--text);}
 
 /* ── DAY MODE (warm) ── */
@@ -1076,39 +1076,49 @@ showHome();
 
 // ── Mobile sidebar + theme toggle ──
 (function(){
-  const isMobile = () => window.innerWidth <= 768;
   const saved = localStorage.getItem('kos_theme') || 'night';
   document.documentElement.setAttribute('data-theme', saved);
 
-  // Build mobile header
-  function buildMobileHeader(){
-    if(document.querySelector('.mobile-header')) return;
-    const logo = document.querySelector('.logo-name')?.textContent || 'Wiki';
+  function getLogo(){
+    // Try to get the real wiki name from sidebar logo
+    return document.querySelector('.logo-name')?.textContent?.trim() || 'Knowledge·OS';
+  }
+
+  function getThemeIcon(t){ return t === 'day' ? '🌙' : '☀️'; }
+
+  function buildUI(){
+    // Avoid double-build
+    if(document.querySelector('.mobile-header')) {
+      // Just update icons if already built
+      const t = document.documentElement.getAttribute('data-theme');
+      document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = getThemeIcon(t));
+      document.querySelectorAll('.desktop-theme-btn').forEach(b => b.textContent = (t==='day'?'🌙 Noche':'☀️ Día'));
+      return;
+    }
+
+    const t = document.documentElement.getAttribute('data-theme');
+
+    // ── Mobile header (only visible on mobile via CSS) ──
     const hdr = document.createElement('div');
     hdr.className = 'mobile-header';
-    hdr.innerHTML = `
-      <div class="mobile-logo">${logo}</div>
-      <div class="mobile-actions">
-        <button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">
-          ${saved==='day'?'🌙':'☀️'}
-        </button>
-        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
-      </div>`;
+    hdr.innerHTML =
+      '<span class="mobile-logo">' + getLogo() + '</span>' +
+      '<div class="mobile-actions">' +
+        '<button class="theme-toggle-btn" onclick="toggleTheme()" title="Modo día/noche">' + getThemeIcon(t) + '</button>' +
+        '<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>' +
+      '</div>';
     document.body.prepend(hdr);
 
+    // Overlay for sidebar
     const overlay = document.createElement('div');
     overlay.className = 'sidebar-overlay';
     overlay.onclick = closeSidebar;
     document.body.appendChild(overlay);
-  }
 
-  // Desktop theme button
-  function buildDesktopBtn(){
-    if(document.querySelector('.desktop-theme-btn')) return;
+    // ── Desktop theme button (only visible on desktop via CSS) ──
     const btn = document.createElement('button');
     btn.className = 'desktop-theme-btn';
-    const t = document.documentElement.getAttribute('data-theme');
-    btn.innerHTML = t==='day' ? '🌙 Modo noche' : '☀️ Modo día';
+    btn.textContent = t === 'day' ? '🌙 Noche' : '☀️ Día';
     btn.onclick = toggleTheme;
     document.body.appendChild(btn);
   }
@@ -1123,25 +1133,24 @@ showHome();
   };
   window.toggleTheme = function(){
     const cur = document.documentElement.getAttribute('data-theme');
-    const next = cur==='day' ? 'night' : 'day';
+    const next = cur === 'day' ? 'night' : 'day';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('kos_theme', next);
-    // Update button labels
-    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.innerHTML = next==='day'?'🌙 Modo noche':'☀️ Modo día');
-    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = next==='day'?'🌙':'☀️');
+    document.querySelectorAll('.theme-toggle-btn').forEach(b => b.textContent = getThemeIcon(next));
+    document.querySelectorAll('.desktop-theme-btn').forEach(b => b.textContent = next==='day'?'🌙 Noche':'☀️ Día');
   };
 
-  // Auto-close sidebar on nav item click (mobile)
+  // Auto-close sidebar when a nav item is clicked on mobile
   document.addEventListener('click', e => {
-    if(e.target.closest('.nav-item') && isMobile()) closeSidebar();
+    if(e.target.closest('.nav-item') && window.innerWidth <= 768) closeSidebar();
   });
 
-  buildMobileHeader();
-  buildDesktopBtn();
-  window.addEventListener('resize', ()=>{
-    buildMobileHeader();
-    buildDesktopBtn();
-  });
+  // Build after DOM is ready
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', buildUI);
+  } else {
+    buildUI();
+  }
 })();
 
 </script>
